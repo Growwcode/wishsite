@@ -18,22 +18,35 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const allowedOrigins = [
-  process.env.CLIENT_URL || "http://localhost:5173",
-  process.env.ADMIN_URL || "http://localhost:5174",
-  "http://127.0.0.1:5173",
-  "http://127.0.0.1:5174",
-  "http://localhost:5175",
-  "http://127.0.0.1:5175",
-].filter(Boolean);
+const normalizeOrigin = (value) => value.trim().replace(/\/+$/, "");
+
+const envOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      ...envOrigins,
+      process.env.CLIENT_URL ? normalizeOrigin(process.env.CLIENT_URL) : "",
+      process.env.ADMIN_URL ? normalizeOrigin(process.env.ADMIN_URL) : "",
+    ].filter(Boolean),
+  ),
+);
+
+const allowAllOrigins = allowedOrigins.includes("*");
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+      if (!origin || allowAllOrigins) {
         return callback(null, true);
       }
-      return callback(new Error("Not allowed by CORS"));
+      if (allowedOrigins.includes(normalizeOrigin(origin))) {
+        return callback(null, true);
+      }
+      return callback(null, false);
     },
     credentials: true,
   }),

@@ -314,7 +314,7 @@ export default function StudioPage() {
         }
 
         const rzp = new window.Razorpay({
-          key: orderData.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
+          key: orderData.keyId,
           amount: orderData.amount,
           currency: orderData.currency || "INR",
           name: "Greet.",
