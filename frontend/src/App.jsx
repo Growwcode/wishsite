@@ -13,7 +13,7 @@ import TemplatesPage from "./pages/TemplatesPage";
 function App() {
   return (
     <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-[#FBF8F3] text-[#1C1917]">
+      <div className="flex min-h-screen flex-col bg-[#F7FAF9] text-[#0B2524]">
         <Navbar />
         <main className="flex-1">
           <Routes>

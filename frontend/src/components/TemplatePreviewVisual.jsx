@@ -668,7 +668,7 @@ export default function TemplatePreviewVisual({ template }) {
         </div>
 
         <div className="flex items-center justify-between font-mono text-[10px] text-indigo-300/80">
-          <span>greet.to/for/{recipient.toLowerCase()}</span>
+          <span>wishsite.to/for/{recipient.toLowerCase()}</span>
           <span>voice note + 7 pages</span>
         </div>
       </div>

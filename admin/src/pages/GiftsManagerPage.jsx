@@ -38,20 +38,20 @@ export default function GiftsManagerPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-[#E14B65]">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#D98A16]">
             Creations
           </span>
-          <h1 className="mt-1 text-3xl font-semibold text-[#1C1917]">Gift Pages</h1>
+          <h1 className="mt-1 text-3xl font-semibold text-[#064E4B]">Gift Pages</h1>
         </div>
 
         <div className="relative w-72">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8B8178]" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64827F]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search recipient or slug..."
-            className="w-full rounded-full border border-[#DFD5C9] bg-white py-2 pl-10 pr-4 text-xs"
+            className="w-full rounded-full border border-[#C6DBD6] bg-white py-2 pl-10 pr-4 text-xs"
           />
         </div>
       </div>
@@ -59,11 +59,11 @@ export default function GiftsManagerPage() {
       {error && <p className="text-xs text-rose-600">{error}</p>}
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-[#EFE8DE]" />
+        <div className="h-64 animate-pulse rounded-2xl bg-[#E2ECEA]" />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#E7DFD5] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-[#D5E3E0] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#EFE8DE] bg-[#FBF8F3] font-mono text-[11px] uppercase text-[#6B625B]">
+            <thead className="border-b border-[#E2ECEA] bg-[#F7FAF9] font-mono text-[11px] uppercase text-[#4E6765]">
               <tr>
                 <th className="px-5 py-3.5">Recipient / Sender</th>
                 <th className="px-5 py-3.5">Template</th>
@@ -72,21 +72,21 @@ export default function GiftsManagerPage() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EAE2]">
+            <tbody className="divide-y divide-[#E2ECEA]">
               {filtered.map((gift) => (
-                <tr key={gift._id} className="hover:bg-[#FCF9F4]">
+                <tr key={gift._id} className="hover:bg-[#F4F8F7]">
                   <td className="px-5 py-4">
-                    <div className="flex items-center gap-1.5 font-semibold text-[#1C1917]">
+                    <div className="flex items-center gap-1.5 font-semibold text-[#064E4B]">
                       <span>
                         {gift.recipientName} ← {gift.senderName}
                       </span>
-                      {gift.hasPassword && <Lock className="h-3 w-3 text-[#6B625B]" />}
+                      {gift.hasPassword && <Lock className="h-3 w-3 text-[#4E6765]" />}
                     </div>
-                    <div className="font-mono text-[11px] text-[#6B625B]">/for/{gift.slug}</div>
+                    <div className="font-mono text-[11px] text-[#4E6765]">/for/{gift.slug}</div>
                   </td>
                   <td className="px-5 py-4">
                     <div>{gift.templateTitle}</div>
-                    <div className="font-mono text-[11px] text-[#6B625B]">{gift.occasion}</div>
+                    <div className="font-mono text-[11px] text-[#4E6765]">{gift.occasion}</div>
                   </td>
                   <td className="px-5 py-4">
                     <span
@@ -108,7 +108,7 @@ export default function GiftsManagerPage() {
                         href={`${FRONTEND_URL}/for/${gift.slug}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="rounded-lg p-1.5 text-[#6B625B] hover:bg-[#F5EFE6] hover:text-[#1C1917]"
+                        className="rounded-lg p-1.5 text-[#4E6765] hover:bg-[#EAF4F1] hover:text-[#064E4B]"
                         title="Open gift page"
                       >
                         <ExternalLink className="h-4 w-4" />
@@ -116,7 +116,7 @@ export default function GiftsManagerPage() {
                       <button
                         type="button"
                         onClick={() => handleDelete(gift._id)}
-                        className="rounded-lg p-1.5 text-[#8B8178] hover:bg-rose-50 hover:text-rose-600"
+                        className="rounded-lg p-1.5 text-[#64827F] hover:bg-rose-50 hover:text-rose-600"
                         title="Delete gift"
                       >
                         <Trash2 className="h-4 w-4" />

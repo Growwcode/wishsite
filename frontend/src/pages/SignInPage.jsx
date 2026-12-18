@@ -46,14 +46,14 @@ export default function SignInPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-16">
-      <div className="rounded-3xl border border-[#E7DFD5] bg-white p-8 shadow-sm">
-        <span className="font-mono text-xs uppercase tracking-wider text-[#E14B65]">
+      <div className="rounded-3xl border border-[#D5E3E0] bg-white p-8 shadow-sm">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#D98A16]">
           Account
         </span>
-        <h1 className="mt-2 font-serif text-3xl italic text-[#1C1917]">
+        <h1 className="mt-2 font-serif text-3xl italic text-[#064E4B]">
           {mode === "login" ? "Sign in." : "Sign up."}
         </h1>
-        <p className="mt-1 text-xs text-[#6B625B]">
+        <p className="mt-1 text-xs text-[#4E6765]">
           {mode === "login"
             ? "Sign in with your username and password."
             : "Create an account to publish and keep your gifts forever."}
@@ -61,45 +61,45 @@ export default function SignInPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#443D38]">Username</label>
+            <label className="block text-xs font-medium text-[#0B2524]">Username</label>
             <input
               type="text"
               required
               minLength={3}
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
             />
           </div>
 
           {mode === "register" && (
             <div>
-              <label className="block text-xs font-medium text-[#443D38]">Email</label>
+              <label className="block text-xs font-medium text-[#0B2524]">Email</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#443D38]">Password</label>
+            <label className="block text-xs font-medium text-[#0B2524]">Password</label>
             <input
               type="password"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+              className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
             />
           </div>
 
           {mode === "register" && (
             <div>
-              <label className="block text-xs font-medium text-[#443D38]">
+              <label className="block text-xs font-medium text-[#0B2524]">
                 Confirm password
               </label>
               <input
@@ -108,7 +108,7 @@ export default function SignInPage() {
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
               />
             </div>
           )}
@@ -118,13 +118,13 @@ export default function SignInPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-[#1C1917] py-3 text-sm font-medium text-white transition hover:bg-[#332E2A] disabled:opacity-60"
+            className="w-full rounded-full bg-[#064E4B] py-3 text-sm font-medium text-white transition hover:bg-[#08635F] disabled:opacity-60"
           >
             {loading ? "Please wait..." : mode === "login" ? "Sign in" : "Sign up"}
           </button>
         </form>
 
-        <div className="mt-6 text-center text-xs text-[#6B625B]">
+        <div className="mt-6 text-center text-xs text-[#4E6765]">
           {mode === "login" ? (
             <>
               New here?{" "}
@@ -134,7 +134,7 @@ export default function SignInPage() {
                   setError("");
                   setMode("register");
                 }}
-                className="font-semibold text-[#1C1917] underline"
+                className="font-semibold text-[#064E4B] underline"
               >
                 Sign up
               </button>
@@ -148,7 +148,7 @@ export default function SignInPage() {
                   setError("");
                   setMode("login");
                 }}
-                className="font-semibold text-[#1C1917] underline"
+                className="font-semibold text-[#064E4B] underline"
               >
                 Sign in
               </button>

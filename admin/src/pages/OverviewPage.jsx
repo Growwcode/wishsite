@@ -15,7 +15,7 @@ export default function OverviewPage() {
   }, []);
 
   if (loading) {
-    return <div className="h-64 animate-pulse rounded-3xl bg-[#EFE8DE]" />;
+    return <div className="h-64 animate-pulse rounded-3xl bg-[#E2ECEA]" />;
   }
 
   if (error) {
@@ -39,41 +39,41 @@ export default function OverviewPage() {
   return (
     <div className="space-y-8">
       <div>
-        <span className="font-mono text-xs uppercase tracking-wider text-[#E14B65]">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#D98A16]">
           Dashboard
         </span>
-        <h1 className="mt-1 text-3xl font-semibold text-[#1C1917]">Overview</h1>
+        <h1 className="mt-1 text-3xl font-semibold text-[#064E4B]">Overview</h1>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ label, value, icon: Icon }) => (
           <div
             key={label}
-            className="rounded-2xl border border-[#E7DFD5] bg-white p-5 shadow-2xs"
+            className="rounded-2xl border border-[#D5E3E0] bg-white p-5 shadow-2xs"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#6B625B]">{label}</span>
-              <Icon className="h-4 w-4 text-[#E14B65]" />
+              <span className="text-xs font-medium text-[#4E6765]">{label}</span>
+              <Icon className="h-4 w-4 text-[#D98A16]" />
             </div>
-            <p className="mt-3 text-2xl font-semibold text-[#1C1917]">{value}</p>
+            <p className="mt-3 text-2xl font-semibold text-[#064E4B]">{value}</p>
           </div>
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#E7DFD5] bg-white p-6">
-          <h2 className="text-base font-semibold text-[#1C1917]">Recent Orders</h2>
+        <div className="rounded-2xl border border-[#D5E3E0] bg-white p-6">
+          <h2 className="text-base font-semibold text-[#064E4B]">Recent Orders</h2>
           {data?.recentOrders?.length === 0 ? (
-            <p className="mt-4 text-xs text-[#6B625B]">No orders yet.</p>
+            <p className="mt-4 text-xs text-[#4E6765]">No orders yet.</p>
           ) : (
-            <div className="mt-4 divide-y divide-[#F0EAE2]">
+            <div className="mt-4 divide-y divide-[#E2ECEA]">
               {data?.recentOrders?.map((order) => (
                 <div key={order._id} className="flex items-center justify-between py-3 text-xs">
                   <div>
-                    <p className="font-semibold text-[#1C1917]">
+                    <p className="font-semibold text-[#064E4B]">
                       {order.templateTitle} · for {order.recipientName}
                     </p>
-                    <p className="font-mono text-[11px] text-[#6B625B]">{order.paymentRef}</p>
+                    <p className="font-mono text-[11px] text-[#4E6765]">{order.paymentRef}</p>
                   </div>
                   <div className="text-right">
                     <p className="font-mono font-semibold">₹{order.amount}</p>
@@ -85,19 +85,19 @@ export default function OverviewPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#E7DFD5] bg-white p-6">
-          <h2 className="text-base font-semibold text-[#1C1917]">Recent Gift Pages</h2>
+        <div className="rounded-2xl border border-[#D5E3E0] bg-white p-6">
+          <h2 className="text-base font-semibold text-[#064E4B]">Recent Gift Pages</h2>
           {data?.recentGifts?.length === 0 ? (
-            <p className="mt-4 text-xs text-[#6B625B]">No gift pages created yet.</p>
+            <p className="mt-4 text-xs text-[#4E6765]">No gift pages created yet.</p>
           ) : (
-            <div className="mt-4 divide-y divide-[#F0EAE2]">
+            <div className="mt-4 divide-y divide-[#E2ECEA]">
               {data?.recentGifts?.map((gift) => (
                 <div key={gift._id} className="flex items-center justify-between py-3 text-xs">
                   <div>
-                    <p className="font-semibold text-[#1C1917]">
+                    <p className="font-semibold text-[#064E4B]">
                       For {gift.recipientName} (from {gift.senderName})
                     </p>
-                    <p className="font-mono text-[11px] text-[#6B625B]">/for/{gift.slug}</p>
+                    <p className="font-mono text-[11px] text-[#4E6765]">/for/{gift.slug}</p>
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] ${

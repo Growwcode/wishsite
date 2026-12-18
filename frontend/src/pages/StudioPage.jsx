@@ -317,7 +317,7 @@ export default function StudioPage() {
           key: orderData.keyId,
           amount: orderData.amount,
           currency: orderData.currency || "INR",
-          name: "Greet.",
+          name: "wishSite",
           description: `${template.title} — Personalised Digital Gift`,
           order_id: orderData.orderId,
           prefill: {
@@ -325,7 +325,7 @@ export default function StudioPage() {
             name: form.senderName,
           },
           theme: {
-            color: "#1C1917",
+            color: "#064E4B",
           },
           handler: async (response) => {
             try {
@@ -388,7 +388,7 @@ export default function StudioPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-12">
-        <div className="h-[620px] animate-pulse rounded-3xl bg-[#EFE8DE]" />
+        <div className="h-[620px] animate-pulse rounded-3xl bg-[#E2ECEA]" />
       </div>
     );
   }
@@ -397,10 +397,10 @@ export default function StudioPage() {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
         <h1 className="text-2xl font-semibold">Template not available</h1>
-        <p className="mt-2 text-sm text-[#6B625B]">{errorMsg}</p>
+        <p className="mt-2 text-sm text-[#4E6765]">{errorMsg}</p>
         <Link
           to="/templates"
-          className="mt-6 inline-block rounded-full bg-[#1C1917] px-6 py-2.5 text-sm text-white"
+          className="mt-6 inline-block rounded-full bg-[#064E4B] px-6 py-2.5 text-sm text-white"
         >
           Browse templates
         </Link>
@@ -409,6 +409,7 @@ export default function StudioPage() {
   }
 
   const livePreviewGift = {
+    templateSlug: template.slug,
     occasion: template.occasion,
     previewStyle: template.previewStyle,
     themeColor: template.themeColor,
@@ -419,12 +420,12 @@ export default function StudioPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {/* Top Studio Header */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E7DFD5] bg-white px-5 py-4 shadow-2xs">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D5E3E0] bg-white px-5 py-4 shadow-2xs">
         <div>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-[#6B625B]">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-[#4E6765]">
             Studio · {template.occasion}
           </span>
-          <h1 className="text-xl font-semibold text-[#1C1917]">{template.title}</h1>
+          <h1 className="text-xl font-semibold text-[#064E4B]">{template.title}</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -432,7 +433,7 @@ export default function StudioPage() {
             type="button"
             onClick={handleSaveDraft}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD5C9] bg-white px-4 py-2 text-xs font-medium text-[#1C1917] transition hover:bg-[#F5EFE6] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#C6DBD6] bg-white px-4 py-2 text-xs font-medium text-[#064E4B] transition hover:bg-[#EAF4F1] disabled:opacity-60"
           >
             <Save className="h-3.5 w-3.5" />
             <span>{saving ? "Saving..." : "Save draft"}</span>
@@ -441,9 +442,9 @@ export default function StudioPage() {
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#1C1917] px-5 py-2 text-xs font-medium text-white transition hover:bg-[#332E2A]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#064E4B] px-5 py-2 text-xs font-medium text-white transition hover:bg-[#08635F]"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#FF8FA3]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#FBBF24]" />
             <span>
               {publishedGift ? "Update / View Link" : `Publish · ₹${template.price ?? 99}`}
             </span>
@@ -469,7 +470,7 @@ export default function StudioPage() {
             <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 font-mono text-[11px] font-medium text-emerald-800">
               Live &amp; never expires
             </span>
-            <h2 className="mt-2 text-xl font-semibold text-[#1C1917]">
+            <h2 className="mt-2 text-xl font-semibold text-[#064E4B]">
               Your gift for {publishedGift.recipientName} is ready!
             </h2>
             <p className="mt-1 font-mono text-xs text-[#4B5563]">{shareUrl}</p>
@@ -477,7 +478,7 @@ export default function StudioPage() {
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1C1917] px-4 py-2 text-xs font-medium text-white"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#064E4B] px-4 py-2 text-xs font-medium text-white"
               >
                 {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copied ? "Copied!" : "Copy link"}</span>
@@ -488,13 +489,13 @@ export default function StudioPage() {
                 )}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-medium text-[#1C1917]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-medium text-[#064E4B]"
               >
                 Share on WhatsApp
               </a>
               <Link
                 to={`/for/${publishedGift.slug}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-medium text-[#1C1917]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-medium text-[#064E4B]"
               >
                 <span>Open live page</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -509,12 +510,12 @@ export default function StudioPage() {
       )}
 
       {/* Mobile Edit / Live Preview Switcher */}
-      <div className="mb-4 flex rounded-full border border-[#E7DFD5] bg-white p-1 lg:hidden">
+      <div className="mb-4 flex rounded-full border border-[#D5E3E0] bg-white p-1 lg:hidden">
         <button
           type="button"
           onClick={() => setMobilePane("edit")}
           className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition ${
-            mobilePane === "edit" ? "bg-[#1C1917] text-white" : "text-[#6B625B]"
+            mobilePane === "edit" ? "bg-[#064E4B] text-white" : "text-[#4E6765]"
           }`}
         >
           <Pencil className="h-3.5 w-3.5" />
@@ -524,7 +525,7 @@ export default function StudioPage() {
           type="button"
           onClick={() => setMobilePane("preview")}
           className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition ${
-            mobilePane === "preview" ? "bg-[#1C1917] text-white" : "text-[#6B625B]"
+            mobilePane === "preview" ? "bg-[#064E4B] text-white" : "text-[#4E6765]"
           }`}
         >
           <Eye className="h-3.5 w-3.5" />
@@ -536,11 +537,11 @@ export default function StudioPage() {
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left: Form Controls */}
         <div
-          className={`rounded-3xl border border-[#E7DFD5] bg-white p-6 shadow-xs lg:col-span-7 ${
+          className={`rounded-3xl border border-[#D5E3E0] bg-white p-6 shadow-xs lg:col-span-7 ${
             mobilePane === "preview" ? "hidden lg:block" : ""
           }`}
         >
-          <div className="flex flex-wrap gap-2 border-b border-[#EFE8DE] pb-4">
+          <div className="flex flex-wrap gap-2 border-b border-[#E2ECEA] pb-4">
             {[
               ["letter", "Letter & Names", 0],
               ["memories", "Photos & Notes", 2],
@@ -563,8 +564,8 @@ export default function StudioPage() {
                 }}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                   tab === key
-                    ? "bg-[#1C1917] text-white"
-                    : "bg-[#F5EFE6] text-[#6B625B] hover:text-[#1C1917]"
+                    ? "bg-[#064E4B] text-white"
+                    : "bg-[#EAF4F1] text-[#4E6765] hover:text-[#064E4B]"
                 }`}
               >
                 {label}
@@ -576,7 +577,7 @@ export default function StudioPage() {
             <div className="mt-5 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-medium text-[#443D38]">
+                  <label className="block text-xs font-medium text-[#0B2524]">
                     Recipient’s name
                   </label>
                   <input
@@ -591,11 +592,11 @@ export default function StudioPage() {
                       setPreviewPage(0);
                       setForm({ ...form, recipientName: e.target.value });
                     }}
-                    className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm focus:border-[#1C1917] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#443D38]">
+                  <label className="block text-xs font-medium text-[#0B2524]">
                     Your name
                   </label>
                   <input
@@ -610,13 +611,13 @@ export default function StudioPage() {
                       setPreviewPage(0);
                       setForm({ ...form, senderName: e.target.value });
                     }}
-                    className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm focus:border-[#1C1917] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#443D38]">
+                <label className="block text-xs font-medium text-[#0B2524]">
                   Cover headline
                 </label>
                 <input
@@ -631,12 +632,12 @@ export default function StudioPage() {
                     setPreviewPage(0);
                     setForm({ ...form, headline: e.target.value });
                   }}
-                  className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm focus:border-[#1C1917] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#443D38]">
+                <label className="block text-xs font-medium text-[#0B2524]">
                   Your letter
                 </label>
                 <textarea
@@ -651,7 +652,7 @@ export default function StudioPage() {
                     setPreviewPage(1);
                     setForm({ ...form, letterBody: e.target.value });
                   }}
-                  className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm leading-relaxed focus:border-[#1C1917] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm leading-relaxed focus:border-[#064E4B] focus:outline-none"
                 />
               </div>
             </div>
@@ -661,11 +662,11 @@ export default function StudioPage() {
             <div className="mt-5 space-y-6">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#6B625B]">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#4E6765]">
                     Photos
                   </label>
                   <div className="flex items-center gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#1C1917] px-3 py-1 text-xs font-medium text-white hover:bg-[#332E2A]">
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#064E4B] px-3 py-1 text-xs font-medium text-white hover:bg-[#08635F]">
                       <Upload className="h-3.5 w-3.5" />
                       <span>{uploadingPhoto ? "Uploading..." : "Upload photo"}</span>
                       <input
@@ -718,7 +719,7 @@ export default function StudioPage() {
                           ],
                         });
                       }}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#F5EFE6] px-3 py-1 text-xs font-medium text-[#1C1917]"
+                      className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F1] px-3 py-1 text-xs font-medium text-[#064E4B]"
                     >
                       <ImagePlus className="h-3.5 w-3.5" />
                       <span>Add sample</span>
@@ -730,7 +731,7 @@ export default function StudioPage() {
                   {form.photos.map((photo, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-3 rounded-2xl border border-[#EFE8DE] bg-[#FBF8F3] p-3"
+                      className="flex items-start gap-3 rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-3"
                     >
                       <img
                         src={photo.url}
@@ -753,7 +754,7 @@ export default function StudioPage() {
                             setForm({ ...form, photos: next });
                           }}
                           placeholder="Image URL"
-                          className="w-full rounded-lg border border-[#DFD5C9] bg-white px-2.5 py-1.5 text-xs"
+                          className="w-full rounded-lg border border-[#C6DBD6] bg-white px-2.5 py-1.5 text-xs"
                         />
                         <input
                           type="text"
@@ -770,7 +771,7 @@ export default function StudioPage() {
                             setForm({ ...form, photos: next });
                           }}
                           placeholder="Caption"
-                          className="w-full rounded-lg border border-[#DFD5C9] bg-white px-2.5 py-1.5 text-xs"
+                          className="w-full rounded-lg border border-[#C6DBD6] bg-white px-2.5 py-1.5 text-xs"
                         />
                       </div>
                       <button
@@ -781,7 +782,7 @@ export default function StudioPage() {
                             photos: form.photos.filter((_, i) => i !== idx),
                           })
                         }
-                        className="p-1.5 text-[#8B8178] hover:text-rose-600"
+                        className="p-1.5 text-[#64827F] hover:text-rose-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -792,7 +793,7 @@ export default function StudioPage() {
 
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#6B625B]">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-[#4E6765]">
                     Interactive Memory Notes
                   </label>
                   <button
@@ -808,7 +809,7 @@ export default function StudioPage() {
                         ],
                       });
                     }}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#F5EFE6] px-3 py-1 text-xs font-medium text-[#1C1917]"
+                    className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F1] px-3 py-1 text-xs font-medium text-[#064E4B]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add note</span>
@@ -819,7 +820,7 @@ export default function StudioPage() {
                   {form.memoryCards.map((card, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-2.5 rounded-2xl border border-[#EFE8DE] bg-[#FBF8F3] p-3"
+                      className="flex items-start gap-2.5 rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-3"
                     >
                       <div className="flex-1 space-y-2">
                         <input
@@ -837,7 +838,7 @@ export default function StudioPage() {
                             setForm({ ...form, memoryCards: next });
                           }}
                           placeholder="Card title"
-                          className="w-full rounded-lg border border-[#DFD5C9] bg-white px-2.5 py-1.5 text-xs font-medium"
+                          className="w-full rounded-lg border border-[#C6DBD6] bg-white px-2.5 py-1.5 text-xs font-medium"
                         />
                         <input
                           type="text"
@@ -854,7 +855,7 @@ export default function StudioPage() {
                             setForm({ ...form, memoryCards: next });
                           }}
                           placeholder="Hidden message"
-                          className="w-full rounded-lg border border-[#DFD5C9] bg-white px-2.5 py-1.5 text-xs"
+                          className="w-full rounded-lg border border-[#C6DBD6] bg-white px-2.5 py-1.5 text-xs"
                         />
                       </div>
                       <button
@@ -865,7 +866,7 @@ export default function StudioPage() {
                             memoryCards: form.memoryCards.filter((_, i) => i !== idx),
                           })
                         }
-                        className="p-1.5 text-[#8B8178] hover:text-rose-600"
+                        className="p-1.5 text-[#64827F] hover:text-rose-600"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -878,17 +879,17 @@ export default function StudioPage() {
 
           {tab === "music" && (
             <div className="mt-5 space-y-5">
-              <div className="rounded-2xl border border-[#EFE8DE] bg-[#FBF8F3] p-4">
+              <div className="rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Music className="h-4 w-4 text-[#E14B65]" />
+                    <Music className="h-4 w-4 text-[#D98A16]" />
                     <span className="text-sm font-medium">Background song player</span>
                   </div>
                   <input
                     type="checkbox"
                     checked={form.musicEnabled}
                     onChange={(e) => setForm({ ...form, musicEnabled: e.target.checked })}
-                    className="h-4 w-4 accent-[#1C1917]"
+                    className="h-4 w-4 accent-[#064E4B]"
                   />
                 </div>
                 <input
@@ -896,12 +897,12 @@ export default function StudioPage() {
                   value={form.songTitle}
                   onChange={(e) => setForm({ ...form, songTitle: e.target.value })}
                   placeholder="Song label (e.g. Yellow — Acoustic)"
-                  className="mt-3 w-full rounded-xl border border-[#DFD5C9] bg-white px-3.5 py-2 text-sm"
+                  className="mt-3 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#443D38]">
+                <label className="block text-xs font-medium text-[#0B2524]">
                   Interactive mini-game
                 </label>
                 <div className="mt-2 grid grid-cols-2 gap-2.5">
@@ -921,8 +922,8 @@ export default function StudioPage() {
                       }}
                       className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition ${
                         form.interactiveGameType === val
-                          ? "border-[#1C1917] bg-[#1C1917] text-white"
-                          : "border-[#DFD5C9] bg-[#FBF8F3] text-[#443D38]"
+                          ? "border-[#064E4B] bg-[#064E4B] text-white"
+                          : "border-[#C6DBD6] bg-[#F7FAF9] text-[#0B2524]"
                       }`}
                     >
                       {label}
@@ -936,7 +937,7 @@ export default function StudioPage() {
           {tab === "privacy" && (
             <div className="mt-5 space-y-5">
               <div>
-                <label className="block text-xs font-medium text-[#443D38]">
+                <label className="block text-xs font-medium text-[#0B2524]">
                   Schedule unlock date &amp; time (optional)
                 </label>
                 <input
@@ -951,15 +952,15 @@ export default function StudioPage() {
                       setPreviewLockMode("none");
                     }
                   }}
-                  className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
                 />
-                <p className="mt-1.5 text-xs text-[#6B625B]">
+                <p className="mt-1.5 text-xs text-[#4E6765]">
                   Leave blank to unlock immediately, or pick midnight for a live countdown reveal.
                 </p>
               </div>
 
               <div>
-                <label className="flex items-center gap-1.5 text-xs font-medium text-[#443D38]">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-[#0B2524]">
                   <Lock className="h-3.5 w-3.5" />
                   <span>Secret passcode (optional)</span>
                 </label>
@@ -976,7 +977,7 @@ export default function StudioPage() {
                     }
                   }}
                   placeholder="e.g. our anniversary date or inside joke"
-                  className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                  className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
                 />
               </div>
 
@@ -986,8 +987,8 @@ export default function StudioPage() {
                   onClick={() => setPreviewLockMode("none")}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${
                     previewLockMode === "none"
-                      ? "bg-[#1C1917] text-white"
-                      : "bg-[#F5EFE6] text-[#443D38]"
+                      ? "bg-[#064E4B] text-white"
+                      : "bg-[#EAF4F1] text-[#0B2524]"
                   }`}
                 >
                   Show unlocked gift
@@ -997,8 +998,8 @@ export default function StudioPage() {
                   onClick={() => setPreviewLockMode("schedule")}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${
                     previewLockMode === "schedule"
-                      ? "bg-[#1C1917] text-white"
-                      : "bg-[#F5EFE6] text-[#443D38]"
+                      ? "bg-[#064E4B] text-white"
+                      : "bg-[#EAF4F1] text-[#0B2524]"
                   }`}
                 >
                   Preview countdown lock
@@ -1008,8 +1009,8 @@ export default function StudioPage() {
                   onClick={() => setPreviewLockMode("password")}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${
                     previewLockMode === "password"
-                      ? "bg-[#1C1917] text-white"
-                      : "bg-[#F5EFE6] text-[#443D38]"
+                      ? "bg-[#064E4B] text-white"
+                      : "bg-[#EAF4F1] text-[#0B2524]"
                   }`}
                 >
                   Preview passcode gate
@@ -1029,7 +1030,7 @@ export default function StudioPage() {
             <div className="mb-3 flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                <span className="font-mono text-xs text-[#6B625B]">
+                <span className="font-mono text-xs text-[#4E6765]">
                   Live preview · syncs as you edit
                 </span>
               </div>
@@ -1037,7 +1038,7 @@ export default function StudioPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewLockMode("none")}
-                  className="font-mono text-[11px] font-medium text-[#E14B65] underline"
+                  className="font-mono text-[11px] font-medium text-[#D98A16] underline"
                 >
                   Exit lock view
                 </button>
@@ -1056,8 +1057,8 @@ export default function StudioPage() {
                   }}
                   className={`rounded-full px-3 py-1 font-mono text-[11px] transition ${
                     previewLockMode === "none" && previewPage === s.idx
-                      ? "bg-[#1C1917] text-white"
-                      : "border border-[#E7DFD5] bg-white text-[#6B625B] hover:text-[#1C1917]"
+                      ? "bg-[#064E4B] text-white"
+                      : "border border-[#D5E3E0] bg-white text-[#4E6765] hover:text-[#064E4B]"
                   }`}
                 >
                   {s.label}
@@ -1066,11 +1067,11 @@ export default function StudioPage() {
             </div>
 
             {/* Phone Bezel */}
-            <div className="mx-auto max-w-[390px] rounded-[2.6rem] border-[6px] border-[#1C1917] bg-[#1C1917] p-1.5 shadow-2xl">
+            <div className="mx-auto max-w-[390px] rounded-[2.6rem] border-[6px] border-[#064E4B] bg-[#064E4B] p-1.5 shadow-2xl">
               <div className="mb-1.5 flex items-center justify-between px-4 pt-1 text-[10px] font-mono text-zinc-400">
                 <span>9:41</span>
                 <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] text-zinc-300">
-                  greet.to/for/{(form.recipientName || "you").toLowerCase().replace(/[^a-z0-9]+/g, "-")}
+                  wishsite.to/for/{(form.recipientName || "you").toLowerCase().replace(/[^a-z0-9]+/g, "-")}
                 </span>
                 <span>100%</span>
               </div>
@@ -1082,15 +1083,15 @@ export default function StudioPage() {
                 >
                   <Clock
                     className="h-9 w-9"
-                    style={{ color: template.accentColor || "#E14B65" }}
+                    style={{ color: template.accentColor || "#D98A16" }}
                   />
-                  <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-[#6B625B]">
+                  <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-[#4E6765]">
                     Scheduled surprise for {form.recipientName || "You"}
                   </p>
-                  <h3 className="mt-2 font-serif text-3xl italic text-[#1C1917]">
+                  <h3 className="mt-2 font-serif text-3xl italic text-[#064E4B]">
                     Almost time to open.
                   </h3>
-                  <p className="mt-2 text-xs text-[#6B625B]">
+                  <p className="mt-2 text-xs text-[#4E6765]">
                     {form.unlockAt
                       ? `Unlocks ${new Date(form.unlockAt).toLocaleString()}`
                       : "Pick a future date & time to enable countdown."}
@@ -1098,20 +1099,20 @@ export default function StudioPage() {
                   <button
                     type="button"
                     onClick={() => setPreviewLockMode("none")}
-                    className="mt-6 rounded-full bg-[#1C1917] px-5 py-2 text-xs font-medium text-white"
+                    className="mt-6 rounded-full bg-[#064E4B] px-5 py-2 text-xs font-medium text-white"
                   >
                     Preview inside gift
                   </button>
                 </div>
               ) : previewLockMode === "password" ? (
                 <div className="flex h-[600px] flex-col items-center justify-center rounded-[2rem] bg-white p-7 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFE8EE]">
-                    <Lock className="h-6 w-6 text-[#E14B65]" />
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF4F1]">
+                    <Lock className="h-6 w-6 text-[#D98A16]" />
                   </div>
-                  <h3 className="mt-4 font-serif text-3xl italic text-[#1C1917]">
+                  <h3 className="mt-4 font-serif text-3xl italic text-[#064E4B]">
                     Private gift for {form.recipientName || "You"}
                   </h3>
-                  <p className="mt-2 text-xs text-[#6B625B]">
+                  <p className="mt-2 text-xs text-[#4E6765]">
                     {form.password
                       ? `Protected with passcode (${form.password.length} chars)`
                       : "Enter a passcode on the left to lock this link."}
@@ -1119,7 +1120,7 @@ export default function StudioPage() {
                   <button
                     type="button"
                     onClick={() => setPreviewLockMode("none")}
-                    className="mt-6 rounded-full bg-[#1C1917] px-5 py-2 text-xs font-medium text-white"
+                    className="mt-6 rounded-full bg-[#064E4B] px-5 py-2 text-xs font-medium text-white"
                   >
                     Preview inside gift
                   </button>
@@ -1140,24 +1141,24 @@ export default function StudioPage() {
       {/* Simulated One-Time Checkout Modal */}
       {checkoutOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl border border-[#E7DFD5] bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-3xl border border-[#D5E3E0] bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs uppercase tracking-wider text-[#E14B65]">
+              <span className="font-mono text-xs uppercase tracking-wider text-[#D98A16]">
                 One-time publish
               </span>
               <button
                 type="button"
                 onClick={() => setCheckoutOpen(false)}
-                className="rounded-full p-1 hover:bg-[#F5EFE6]"
+                className="rounded-full p-1 hover:bg-[#EAF4F1]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <h2 className="mt-2 text-2xl font-semibold text-[#1C1917]">
+            <h2 className="mt-2 text-2xl font-semibold text-[#064E4B]">
               {authUser ? "Make it live forever" : "Sign in to publish"}
             </h2>
-            <p className="mt-1 text-xs text-[#6B625B]">
+            <p className="mt-1 text-xs text-[#4E6765]">
               {authUser
                 ? `Pay ₹${template.price ?? 99} once. No subscription. Editable for 7 days after publishing.`
                 : "Your customizations are saved right here. Sign in or create a free account to complete your purchase."}
@@ -1166,7 +1167,7 @@ export default function StudioPage() {
             {!authUser ? (
               <form onSubmit={handleInlineAuth} className="mt-5 space-y-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-[#443D38]">Username</label>
+                  <label className="block text-xs font-medium text-[#0B2524]">Username</label>
                   <input
                     type="text"
                     required
@@ -1174,26 +1175,26 @@ export default function StudioPage() {
                     value={authUsername}
                     onChange={(e) => setAuthUsername(e.target.value)}
                     placeholder="rohan"
-                    className="mt-1 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 {authMode === "register" && (
                   <div>
-                    <label className="block text-xs font-medium text-[#443D38]">Email</label>
+                    <label className="block text-xs font-medium text-[#0B2524]">Email</label>
                     <input
                       type="email"
                       required
                       value={authEmail}
                       onChange={(e) => setAuthEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="mt-1 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-[#443D38]">Password</label>
+                  <label className="block text-xs font-medium text-[#0B2524]">Password</label>
                   <input
                     type="password"
                     required
@@ -1201,13 +1202,13 @@ export default function StudioPage() {
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
                     placeholder="Min 6 characters"
-                    className="mt-1 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                    className="mt-1 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 {authMode === "register" && (
                   <div>
-                    <label className="block text-xs font-medium text-[#443D38]">
+                    <label className="block text-xs font-medium text-[#0B2524]">
                       Confirm password
                     </label>
                     <input
@@ -1217,7 +1218,7 @@ export default function StudioPage() {
                       value={authConfirmPassword}
                       onChange={(e) => setAuthConfirmPassword(e.target.value)}
                       placeholder="Re-enter password"
-                      className="mt-1 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                      className="mt-1 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
                     />
                   </div>
                 )}
@@ -1227,7 +1228,7 @@ export default function StudioPage() {
                 <button
                   type="submit"
                   disabled={authLoading}
-                  className="w-full rounded-full bg-[#1C1917] py-3 text-sm font-medium text-white transition hover:bg-[#332E2A] disabled:opacity-60"
+                  className="w-full rounded-full bg-[#064E4B] py-3 text-sm font-medium text-white transition hover:bg-[#08635F] disabled:opacity-60"
                 >
                   {authLoading
                     ? "Please wait..."
@@ -1236,7 +1237,7 @@ export default function StudioPage() {
                       : "Sign up & Continue to Pay"}
                 </button>
 
-                <p className="pt-1 text-center text-xs text-[#6B625B]">
+                <p className="pt-1 text-center text-xs text-[#4E6765]">
                   {authMode === "login" ? (
                     <>
                       New here?{" "}
@@ -1246,7 +1247,7 @@ export default function StudioPage() {
                           setAuthError("");
                           setAuthMode("register");
                         }}
-                        className="font-semibold text-[#1C1917] underline"
+                        className="font-semibold text-[#064E4B] underline"
                       >
                         Sign up
                       </button>
@@ -1260,7 +1261,7 @@ export default function StudioPage() {
                           setAuthError("");
                           setAuthMode("login");
                         }}
-                        className="font-semibold text-[#1C1917] underline"
+                        className="font-semibold text-[#064E4B] underline"
                       >
                         Sign in
                       </button>
@@ -1271,13 +1272,13 @@ export default function StudioPage() {
             ) : (
               <form onSubmit={handlePublish} className="mt-5 space-y-4">
                 <div className="flex items-center justify-between rounded-xl bg-[#F8F6F2] px-3.5 py-2 text-xs">
-                  <span className="text-[#6B625B]">
-                    Signed in as <strong className="text-[#1C1917]">{authUser.email}</strong>
+                  <span className="text-[#4E6765]">
+                    Signed in as <strong className="text-[#064E4B]">{authUser.email}</strong>
                   </span>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#443D38]">
+                  <label className="block text-xs font-medium text-[#0B2524]">
                     Your email (for receipt &amp; editing link)
                   </label>
                   <input
@@ -1286,22 +1287,22 @@ export default function StudioPage() {
                     value={buyerEmail}
                     onChange={(e) => setBuyerEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm"
+                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
-                <div className="rounded-2xl bg-[#F5EFE6] p-4 text-xs">
+                <div className="rounded-2xl bg-[#EAF4F1] p-4 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-[#6B625B]">{template.title}</span>
+                    <span className="text-[#4E6765]">{template.title}</span>
                     <span className="font-mono font-semibold">₹{template.price ?? 99}</span>
                   </div>
-                  <div className="mt-1.5 flex justify-between text-[#6B625B]">
+                  <div className="mt-1.5 flex justify-between text-[#4E6765]">
                     <span>Link hosting</span>
                     <span className="font-mono">Forever</span>
                   </div>
-                  <div className="mt-1.5 flex justify-between text-[#6B625B]">
+                  <div className="mt-1.5 flex justify-between text-[#4E6765]">
                     <span>Payment gateway</span>
-                    <span className="font-mono font-medium text-[#1C1917]">
+                    <span className="font-mono font-medium text-[#064E4B]">
                       {razorpayConfig.configured ? "Razorpay" : "Demo (keys not set)"}
                     </span>
                   </div>
@@ -1318,7 +1319,7 @@ export default function StudioPage() {
                 <button
                   type="submit"
                   disabled={publishing}
-                  className="w-full rounded-full bg-[#1C1917] py-3 text-sm font-medium text-white transition hover:bg-[#332E2A] disabled:opacity-60"
+                  className="w-full rounded-full bg-[#064E4B] py-3 text-sm font-medium text-white transition hover:bg-[#08635F] disabled:opacity-60"
                 >
                   {publishing
                     ? "Opening checkout..."

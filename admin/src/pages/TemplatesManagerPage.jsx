@@ -110,16 +110,16 @@ export default function TemplatesManagerPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-[#E14B65]">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#D98A16]">
             Catalog
           </span>
-          <h1 className="mt-1 text-3xl font-semibold text-[#1C1917]">Templates</h1>
+          <h1 className="mt-1 text-3xl font-semibold text-[#064E4B]">Templates</h1>
         </div>
 
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#1C1917] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#332E2A]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#064E4B] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#08635F]"
         >
           <Plus className="h-4 w-4" />
           <span>New template</span>
@@ -133,11 +133,11 @@ export default function TemplatesManagerPage() {
       )}
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-[#EFE8DE]" />
+        <div className="h-64 animate-pulse rounded-2xl bg-[#E2ECEA]" />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#E7DFD5] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-[#D5E3E0] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#EFE8DE] bg-[#FBF8F3] font-mono text-[11px] uppercase text-[#6B625B]">
+            <thead className="border-b border-[#E2ECEA] bg-[#F7FAF9] font-mono text-[11px] uppercase text-[#4E6765]">
               <tr>
                 <th className="px-5 py-3.5">Template</th>
                 <th className="px-5 py-3.5">Occasion</th>
@@ -147,12 +147,12 @@ export default function TemplatesManagerPage() {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EAE2]">
+            <tbody className="divide-y divide-[#E2ECEA]">
               {templates.map((tpl) => (
-                <tr key={tpl._id} className="hover:bg-[#FCF9F4]">
+                <tr key={tpl._id} className="hover:bg-[#F4F8F7]">
                   <td className="px-5 py-4">
-                    <div className="font-semibold text-[#1C1917]">{tpl.title}</div>
-                    <div className="font-mono text-[11px] text-[#6B625B]">{tpl.slug}</div>
+                    <div className="font-semibold text-[#064E4B]">{tpl.title}</div>
+                    <div className="font-mono text-[11px] text-[#4E6765]">{tpl.slug}</div>
                   </td>
                   <td className="px-5 py-4">{tpl.occasion}</td>
                   <td className="px-5 py-4">
@@ -160,7 +160,7 @@ export default function TemplatesManagerPage() {
                       type="number"
                       defaultValue={tpl.price}
                       onBlur={(e) => updatePrice(tpl, e.target.value)}
-                      className="w-20 rounded-lg border border-[#DFD5C9] bg-[#FBF8F3] px-2 py-1 font-mono text-xs"
+                      className="w-20 rounded-lg border border-[#C6DBD6] bg-[#F7FAF9] px-2 py-1 font-mono text-xs"
                     />
                   </td>
                   <td className="px-5 py-4">
@@ -169,7 +169,7 @@ export default function TemplatesManagerPage() {
                       onClick={() => toggleField(tpl, "isNewTemplate")}
                       className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] ${
                         tpl.isNewTemplate
-                          ? "bg-[#FFE8EE] text-[#C93B54]"
+                          ? "bg-[#EAF4F1] text-[#92400E]"
                           : "bg-zinc-100 text-zinc-500"
                       }`}
                     >
@@ -193,7 +193,7 @@ export default function TemplatesManagerPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(tpl._id)}
-                      className="rounded-lg p-1.5 text-[#8B8178] hover:bg-rose-50 hover:text-rose-600"
+                      className="rounded-lg p-1.5 text-[#64827F] hover:bg-rose-50 hover:text-rose-600"
                       title="Delete template"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -208,7 +208,7 @@ export default function TemplatesManagerPage() {
 
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-md rounded-3xl border border-[#E7DFD5] bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-3xl border border-[#D5E3E0] bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Create Template</h2>
               <button type="button" onClick={() => setModalOpen(false)}>
@@ -223,7 +223,7 @@ export default function TemplatesManagerPage() {
                   required
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DFD5C9] px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-[#C6DBD6] px-3 py-2"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -234,7 +234,7 @@ export default function TemplatesManagerPage() {
                     required
                     value={form.occasion}
                     onChange={(e) => setForm({ ...form, occasion: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-[#DFD5C9] px-3 py-2"
+                    className="mt-1 w-full rounded-xl border border-[#C6DBD6] px-3 py-2"
                   />
                 </div>
                 <div>
@@ -244,7 +244,7 @@ export default function TemplatesManagerPage() {
                     required
                     value={form.price}
                     onChange={(e) => setForm({ ...form, price: Number(e.target.value) })}
-                    className="mt-1 w-full rounded-xl border border-[#DFD5C9] px-3 py-2"
+                    className="mt-1 w-full rounded-xl border border-[#C6DBD6] px-3 py-2"
                   />
                 </div>
               </div>
@@ -255,7 +255,7 @@ export default function TemplatesManagerPage() {
                   required
                   value={form.tagline}
                   onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DFD5C9] px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-[#C6DBD6] px-3 py-2"
                 />
               </div>
               <div>
@@ -263,7 +263,7 @@ export default function TemplatesManagerPage() {
                 <select
                   value={form.previewStyle}
                   onChange={(e) => setForm({ ...form, previewStyle: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#DFD5C9] px-3 py-2"
+                  className="mt-1 w-full rounded-xl border border-[#C6DBD6] px-3 py-2"
                 >
                   <option value="birthday">Birthday</option>
                   <option value="scrapbook">Scrapbook</option>
@@ -277,7 +277,7 @@ export default function TemplatesManagerPage() {
               </div>
               <button
                 type="submit"
-                className="w-full rounded-full bg-[#1C1917] py-2.5 text-sm font-medium text-white"
+                className="w-full rounded-full bg-[#064E4B] py-2.5 text-sm font-medium text-white"
               >
                 Save template
               </button>

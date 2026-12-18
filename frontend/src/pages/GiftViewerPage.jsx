@@ -61,7 +61,7 @@ export default function GiftViewerPage() {
   if (state.loading) {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
-        <div className="h-[600px] animate-pulse rounded-[2rem] bg-[#EFE8DE]" />
+        <div className="h-[600px] animate-pulse rounded-[2rem] bg-[#E2ECEA]" />
       </div>
     );
   }
@@ -70,10 +70,10 @@ export default function GiftViewerPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
         <h1 className="text-2xl font-semibold">Gift not found</h1>
-        <p className="mt-2 text-sm text-[#6B625B]">{state.error}</p>
+        <p className="mt-2 text-sm text-[#4E6765]">{state.error}</p>
         <Link
           to="/"
-          className="mt-6 inline-block rounded-full bg-[#1C1917] px-6 py-2.5 text-sm text-white"
+          className="mt-6 inline-block rounded-full bg-[#064E4B] px-6 py-2.5 text-sm text-white"
         >
           Back home
         </Link>
@@ -123,14 +123,14 @@ export default function GiftViewerPage() {
   if (state.lockedByPassword) {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
-        <div className="rounded-[2rem] border border-[#E7DFD5] bg-white p-8 text-center shadow-lg">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFE8EE]">
-            <Lock className="h-6 w-6 text-[#E14B65]" />
+        <div className="rounded-[2rem] border border-[#D5E3E0] bg-white p-8 text-center shadow-lg">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF4F1]">
+            <Lock className="h-6 w-6 text-[#064E4B]" />
           </div>
-          <h1 className="mt-4 font-serif text-3xl italic text-[#1C1917]">
+          <h1 className="mt-4 font-serif text-3xl italic text-[#0B2524]">
             Private gift for {state.recipientName}
           </h1>
-          <p className="mt-2 text-xs text-[#6B625B]">
+          <p className="mt-2 text-xs text-[#4E6765]">
             Enter the secret passcode shared with you to unlock this page.
           </p>
 
@@ -140,12 +140,12 @@ export default function GiftViewerPage() {
               value={passcode}
               onChange={(e) => setPasscode(e.target.value)}
               placeholder="Enter passcode"
-              className="w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-4 py-3 text-center text-sm focus:border-[#1C1917] focus:outline-none"
+              className="w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-4 py-3 text-center text-sm focus:border-[#064E4B] focus:outline-none"
             />
             {unlockError && <p className="text-xs text-rose-600">{unlockError}</p>}
             <button
               type="submit"
-              className="w-full rounded-full bg-[#1C1917] py-3 text-sm font-medium text-white transition hover:bg-[#332E2A]"
+              className="w-full rounded-full bg-[#064E4B] py-3 text-sm font-medium text-white transition hover:bg-[#08635F]"
             >
               Unlock gift
             </button>

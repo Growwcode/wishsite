@@ -27,14 +27,15 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8F6F2] text-[#1C1917]">
-      <aside className="flex w-64 shrink-0 flex-col justify-between border-r border-[#E7DFD5] bg-white p-5">
+    <div className="flex min-h-screen bg-[#F4F8F7] text-[#0B2524]">
+      <aside className="flex w-64 shrink-0 flex-col justify-between border-r border-[#D5E3E0] bg-white p-5">
         <div>
           <Link to="/" className="flex items-center gap-2 px-2">
-            <span className="text-2xl font-bold tracking-tight">
-              Greet<span className="text-[#E14B65]">.</span>
+            <img src="/logo.png" alt="wishSite logo" className="h-8 w-8 rounded-lg object-contain" />
+            <span className="text-2xl font-bold tracking-tight text-[#064E4B]">
+              wishSite<span className="text-[#D98A16]">.</span>
             </span>
-            <span className="rounded-full bg-[#F5EFE6] px-2 py-0.5 font-mono text-[10px] text-[#6B625B]">
+            <span className="rounded-full bg-[#EAF4F1] px-2 py-0.5 font-mono text-[10px] text-[#064E4B]">
               Admin
             </span>
           </Link>
@@ -48,8 +49,8 @@ export default function AdminLayout() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
                     isActive
-                      ? "bg-[#1C1917] text-white"
-                      : "text-[#6B625B] hover:bg-[#F5EFE6] hover:text-[#1C1917]"
+                      ? "bg-[#064E4B] text-white"
+                      : "text-[#4E6765] hover:bg-[#EAF4F1] hover:text-[#064E4B]"
                   }`
                 }
               >
@@ -60,15 +61,15 @@ export default function AdminLayout() {
           </nav>
         </div>
 
-        <div className="border-t border-[#EFE8DE] pt-4">
+        <div className="border-t border-[#E2ECEA] pt-4">
           <div className="px-2 text-xs">
-            <p className="font-semibold text-[#1C1917]">{user?.name || "Admin"}</p>
-            <p className="truncate font-mono text-[11px] text-[#6B625B]">{user?.email}</p>
+            <p className="font-semibold text-[#0B2524]">{user?.name || "Admin"}</p>
+            <p className="truncate font-mono text-[11px] text-[#4E6765]">{user?.email}</p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="mt-3 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#6B625B] transition hover:bg-rose-50 hover:text-rose-700"
+            className="mt-3 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#4E6765] transition hover:bg-rose-50 hover:text-rose-700"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign out</span>

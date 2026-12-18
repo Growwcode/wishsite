@@ -48,17 +48,17 @@ export default function LoveNotesManagerPage() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="font-mono text-xs uppercase tracking-wider text-[#E14B65]">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#D98A16]">
           Social Proof
         </span>
-        <h1 className="mt-1 text-3xl font-semibold text-[#1C1917]">Love Notes (DMs)</h1>
+        <h1 className="mt-1 text-3xl font-semibold text-[#064E4B]">Love Notes (DMs)</h1>
       </div>
 
       {error && <p className="text-xs text-rose-600">{error}</p>}
 
       <form
         onSubmit={handleAdd}
-        className="grid gap-3 rounded-2xl border border-[#E7DFD5] bg-white p-5 sm:grid-cols-4"
+        className="grid gap-3 rounded-2xl border border-[#D5E3E0] bg-white p-5 sm:grid-cols-4"
       >
         <input
           type="text"
@@ -66,25 +66,25 @@ export default function LoveNotesManagerPage() {
           value={authorName}
           onChange={(e) => setAuthorName(e.target.value)}
           placeholder="Author (e.g. Priya R.)"
-          className="rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3 py-2 text-xs"
+          className="rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3 py-2 text-xs"
         />
         <input
           type="text"
           value={occasion}
           onChange={(e) => setOccasion(e.target.value)}
           placeholder="Occasion"
-          className="rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3 py-2 text-xs"
+          className="rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3 py-2 text-xs"
         />
         <input
           type="text"
           value={badge}
           onChange={(e) => setBadge(e.target.value)}
           placeholder="Emoji badge"
-          className="rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3 py-2 text-xs"
+          className="rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3 py-2 text-xs"
         />
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#1C1917] px-4 py-2 text-xs font-medium text-white"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#064E4B] px-4 py-2 text-xs font-medium text-white"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Add DM note</span>
@@ -95,7 +95,7 @@ export default function LoveNotesManagerPage() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Customer reaction message..."
-          className="rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3 py-2 text-xs sm:col-span-4"
+          className="rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3 py-2 text-xs sm:col-span-4"
         />
       </form>
 
@@ -103,13 +103,13 @@ export default function LoveNotesManagerPage() {
         {notes.map((note) => (
           <div
             key={note._id}
-            className="flex flex-col justify-between rounded-2xl border border-[#E7DFD5] bg-white p-5"
+            className="flex flex-col justify-between rounded-2xl border border-[#D5E3E0] bg-white p-5"
           >
             <p className="text-xs leading-relaxed text-[#3F3A36]">“{note.message}”</p>
-            <div className="mt-4 flex items-center justify-between border-t border-[#F0EAE2] pt-3 text-xs">
+            <div className="mt-4 flex items-center justify-between border-t border-[#E2ECEA] pt-3 text-xs">
               <div>
                 <span className="font-semibold">{note.authorName}</span>
-                <span className="ml-1.5 font-mono text-[11px] text-[#6B625B]">
+                <span className="ml-1.5 font-mono text-[11px] text-[#4E6765]">
                   {note.badge}
                 </span>
               </div>
@@ -128,7 +128,7 @@ export default function LoveNotesManagerPage() {
                 <button
                   type="button"
                   onClick={() => handleDelete(note._id)}
-                  className="text-[#8B8178] hover:text-rose-600"
+                  className="text-[#64827F] hover:text-rose-600"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

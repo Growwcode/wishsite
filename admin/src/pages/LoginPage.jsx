@@ -32,44 +32,45 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F8F6F2] p-4">
-      <div className="w-full max-w-md rounded-3xl border border-[#E7DFD5] bg-white p-8 shadow-sm">
+    <div className="flex min-h-screen items-center justify-center bg-[#F4F8F7] p-4">
+      <div className="w-full max-w-md rounded-3xl border border-[#D5E3E0] bg-white p-8 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="text-2xl font-bold tracking-tight text-[#1C1917]">
-            Greet<span className="text-[#E14B65]">.</span>
+          <img src="/logo.png" alt="wishSite logo" className="h-8 w-8 rounded-lg object-contain" />
+          <span className="text-2xl font-bold tracking-tight text-[#064E4B]">
+            wishSite<span className="text-[#D98A16]">.</span>
           </span>
-          <span className="rounded-full bg-[#F5EFE6] px-2.5 py-0.5 font-mono text-[11px] text-[#6B625B]">
+          <span className="rounded-full bg-[#EAF4F1] px-2.5 py-0.5 font-mono text-[11px] text-[#064E4B]">
             Admin
           </span>
         </div>
 
-        <h1 className="mt-5 font-serif text-3xl italic text-[#1C1917]">
+        <h1 className="mt-5 font-serif text-3xl italic text-[#064E4B]">
           Studio control center.
         </h1>
-        <p className="mt-1 text-xs text-[#6B625B]">
+        <p className="mt-1 text-xs text-[#4E6765]">
           Sign in to manage templates, gift pages, orders, and featured love notes.
         </p>
 
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#443D38]">Admin email</label>
+            <label className="block text-xs font-medium text-[#0B2524]">Admin email</label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm focus:border-[#1C1917] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#443D38]">Password</label>
+            <label className="block text-xs font-medium text-[#0B2524]">Password</label>
             <input
               type="password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#DFD5C9] bg-[#FBF8F3] px-3.5 py-2.5 text-sm focus:border-[#1C1917] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
             />
           </div>
 
@@ -78,14 +79,14 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1917] py-3 text-sm font-medium text-white transition hover:bg-[#332E2A] disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#064E4B] py-3 text-sm font-medium text-white transition hover:bg-[#08635F] disabled:opacity-60"
           >
-            <Lock className="h-4 w-4" />
+            <Lock className="h-4 w-4 text-[#FBBF24]" />
             <span>{loading ? "Signing in..." : "Sign in to Admin"}</span>
           </button>
         </form>
 
-        <div className="mt-5 rounded-2xl bg-[#F8F6F2] p-3 font-mono text-[11px] text-[#6B625B]">
+        <div className="mt-5 rounded-2xl bg-[#EAF4F1] p-3 font-mono text-[11px] text-[#064E4B]">
           Seeded dev admin: admin@greet.com / admin123
         </div>
       </div>

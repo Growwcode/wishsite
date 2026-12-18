@@ -29,24 +29,24 @@ export default function OrdersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="font-mono text-xs uppercase tracking-wider text-[#E14B65]">
+        <span className="font-mono text-xs uppercase tracking-wider text-[#D98A16]">
           Payments
         </span>
-        <h1 className="mt-1 text-3xl font-semibold text-[#1C1917]">Orders</h1>
+        <h1 className="mt-1 text-3xl font-semibold text-[#064E4B]">Orders</h1>
       </div>
 
       {error && <p className="text-xs text-rose-600">{error}</p>}
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-[#EFE8DE]" />
+        <div className="h-64 animate-pulse rounded-2xl bg-[#E2ECEA]" />
       ) : orders.length === 0 ? (
-        <div className="rounded-2xl border border-[#E7DFD5] bg-white p-10 text-center text-sm text-[#6B625B]">
+        <div className="rounded-2xl border border-[#D5E3E0] bg-white p-10 text-center text-sm text-[#4E6765]">
           No published orders recorded yet.
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#E7DFD5] bg-white">
+        <div className="overflow-hidden rounded-2xl border border-[#D5E3E0] bg-white">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#EFE8DE] bg-[#FBF8F3] font-mono text-[11px] uppercase text-[#6B625B]">
+            <thead className="border-b border-[#E2ECEA] bg-[#F7FAF9] font-mono text-[11px] uppercase text-[#4E6765]">
               <tr>
                 <th className="px-5 py-3.5">Ref</th>
                 <th className="px-5 py-3.5">Template &amp; Recipient</th>
@@ -56,20 +56,20 @@ export default function OrdersPage() {
                 <th className="px-5 py-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F0EAE2]">
+            <tbody className="divide-y divide-[#E2ECEA]">
               {orders.map((order) => (
-                <tr key={order._id} className="hover:bg-[#FCF9F4]">
+                <tr key={order._id} className="hover:bg-[#F4F8F7]">
                   <td className="px-5 py-4 font-mono">
                     <div>{order.paymentRef}</div>
-                    <span className="text-[10px] uppercase text-[#6B625B]">
+                    <span className="text-[10px] uppercase text-[#4E6765]">
                       {order.paymentProvider || "demo"}
                     </span>
                   </td>
                   <td className="px-5 py-4">
-                    <div className="font-semibold text-[#1C1917]">{order.templateTitle}</div>
-                    <div className="text-[#6B625B]">For {order.recipientName}</div>
+                    <div className="font-semibold text-[#064E4B]">{order.templateTitle}</div>
+                    <div className="text-[#4E6765]">For {order.recipientName}</div>
                   </td>
-                  <td className="px-5 py-4 font-mono text-[#6B625B]">{order.buyerEmail}</td>
+                  <td className="px-5 py-4 font-mono text-[#4E6765]">{order.buyerEmail}</td>
                   <td className="px-5 py-4 font-mono font-semibold">₹{order.amount}</td>
                   <td className="px-5 py-4">
                     <span
@@ -86,7 +86,7 @@ export default function OrdersPage() {
                     <button
                       type="button"
                       onClick={() => toggleStatus(order)}
-                      className="rounded-full border border-[#DFD5C9] px-3 py-1 text-[11px] font-medium hover:bg-[#F5EFE6]"
+                      className="rounded-full border border-[#C6DBD6] px-3 py-1 text-[11px] font-medium hover:bg-[#EAF4F1]"
                     >
                       {order.paymentStatus === "paid" ? "Mark refunded" : "Mark paid"}
                     </button>
