@@ -1,0 +1,635 @@
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Clock,
+  Disc3,
+  Flame,
+  Heart,
+  Lock,
+  Music,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import TemplateCard from "../components/TemplateCard";
+import { apiRequest } from "../lib/api";
+
+const HERO_PHRASES = ["I love you", "Happy birthday", "I’m sorry", "Thank you"];
+
+const HERO_QUICK_LINKS = [
+  { label: "Birthday", slug: "make-a-wish", emoji: "🎂" },
+  { label: "Anniversary", slug: "paper-hearts", emoji: "💖" },
+  { label: "Love letter", slug: "midnight-notes", emoji: "🌙" },
+  { label: "Apology", slug: "white-flag", emoji: "🕊️" },
+];
+
+export default function HomePage() {
+  const [phraseIdx, setPhraseIdx] = useState(0);
+  const [heroTab, setHeroTab] = useState("birthday");
+  const [heroCandles, setHeroCandles] = useState([true, true, true]);
+  const [templates, setTemplates] = useState([]);
+  const [loveNotes, setLoveNotes] = useState([]);
+  const [selectedOccasion, setSelectedOccasion] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [apiError, setApiError] = useState("");
+  const [countdownSec, setCountdownSec] = useState(124 * 86400 + 8 * 3600 + 42 * 60 + 17);
+
+  useEffect(() => {
+    const phraseTimer = setInterval(() => {
+      setPhraseIdx((i) => (i + 1) % HERO_PHRASES.length);
+    }, 2600);
+    const tickTimer = setInterval(() => {
+      setCountdownSec((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => {
+      clearInterval(phraseTimer);
+      clearInterval(tickTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    Promise.all([apiRequest("/templates"), apiRequest("/love-notes")])
+      .then(([tplData, noteData]) => {
+        setTemplates(tplData.templates || []);
+        setLoveNotes(noteData.loveNotes || []);
+        setApiError("");
+      })
+      .catch((err) => {
+        setApiError(err.message || "Could not connect to backend API.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const days = Math.floor(countdownSec / 86400);
+  const hours = Math.floor((countdownSec % 86400) / 3600);
+  const mins = Math.floor((countdownSec % 3600) / 60);
+  const secs = countdownSec % 60;
+
+  const occasions = ["All", ...Array.from(new Set(templates.map((t) => t.occasion)))];
+  const filteredTemplates =
+    selectedOccasion === "All"
+      ? templates
+      : templates.filter((t) => t.occasion === selectedOccasion);
+
+  return (
+    <div>
+      {/* Hero Section */}
+      <section className="bg-dot-paper relative overflow-hidden border-b border-[#E7DFD5]/80">
+        {/* Ambient Warm Glows */}
+        <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#FFE0E8]/60 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 top-12 h-96 w-96 rounded-full bg-[#FDE68A]/35 blur-3xl" />
+
+        <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 lg:pb-20 lg:pt-20">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            {/* Left Copy & CTAs */}
+            <div className="lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#E7DFD5] bg-white/90 px-3.5 py-1.5 font-mono text-xs text-[#6B625B] shadow-2xs backdrop-blur-xs">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#E14B65]" />
+                <span>Little digital gifts · ready in 5 minutes</span>
+              </div>
+
+              <h1 className="mt-6 text-5xl font-semibold leading-[1.03] tracking-tight text-[#1C1917] sm:text-6xl lg:text-[4.15rem]">
+                Say{" "}
+                <span className="block font-serif italic text-[#E14B65] underline decoration-[#FBCFE8] decoration-4 underline-offset-8">
+                  {HERO_PHRASES[phraseIdx]}
+                </span>{" "}
+                beautifully.
+              </h1>
+
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-[#574F49]">
+                A tiny, interactive gift website made for{" "}
+                <span className="font-medium text-[#1C1917]">one person</span>. Fill it with your words, Polaroid memories, their favourite song, and little surprises—then share one private link forever.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  to="/templates"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#1C1917] px-7 py-3.5 text-sm font-medium text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#332E2A]"
+                >
+                  <Sparkles className="h-4 w-4 text-[#FF8FA3]" />
+                  <span>Browse templates</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="#how"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#DFD5C9] bg-white/90 px-6 py-3.5 text-sm font-medium text-[#1C1917] transition hover:bg-[#F5EFE6]"
+                >
+                  <span>See how it works</span>
+                </a>
+              </div>
+
+              {/* Quick Occasion Shortcuts */}
+              <div className="mt-7 flex flex-wrap items-center gap-2">
+                <span className="mr-1 font-mono text-[11px] text-[#6B625B]">Try one:</span>
+                {HERO_QUICK_LINKS.map((item) => (
+                  <Link
+                    key={item.slug}
+                    to={`/studio/${item.slug}`}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#E7DFD5] bg-white/85 px-3 py-1 text-xs font-medium text-[#443D38] transition hover:border-[#E14B65] hover:text-[#1C1917]"
+                  >
+                    <span>{item.emoji}</span>
+                    <span>{item.label}</span>
+                  </Link>
+                ))}
+              </div>
+
+              {/* Stats Bar */}
+              <div className="mt-9 grid grid-cols-3 gap-4 border-t border-[#E7DFD5] pt-6">
+                <div>
+                  <p className="text-2xl font-semibold text-[#1C1917]">{templates.length || 12}</p>
+                  <p className="font-mono text-xs text-[#6B625B]">curated templates</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-semibold text-[#1C1917]">₹99</p>
+                  <p className="font-mono text-xs text-[#6B625B]">once · never expires</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-semibold text-[#1C1917]">5 min</p>
+                  <p className="font-mono text-xs text-[#6B625B]">in your browser</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Interactive Showcase Stage */}
+            <div className="relative flex items-center justify-center py-6 lg:col-span-6">
+              {/* Floating Top-Left Wax-Sealed Note */}
+              <div className="animate-float-slow absolute -left-2 top-2 z-20 hidden w-48 -rotate-6 rounded-2xl border border-[#EAE1D6] bg-white p-3.5 shadow-lg sm:block">
+                <div className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#E14B65] text-[11px] text-white shadow-sm">
+                  ♥
+                </div>
+                <p className="font-serif text-sm italic text-[#1C1917]">Dear Meher,</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#574F49]">
+                  I miss the way you hum when you cook.
+                </p>
+              </div>
+
+              {/* Floating Top-Right Polaroid */}
+              <div className="absolute -right-2 top-6 z-20 hidden w-40 rotate-6 rounded-2xl border border-[#E7DFD5] bg-white p-2 pb-3 shadow-lg sm:block">
+                <div className="mx-auto -mt-3.5 mb-1.5 h-3 w-10 bg-[#FDE68A]/85" />
+                <img
+                  src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=500&q=80"
+                  alt="Couple memory"
+                  className="h-24 w-full rounded-xl object-cover"
+                />
+                <p className="mt-1.5 text-center font-mono text-[10px] text-[#6B625B]">
+                  Lonavala rain ✦
+                </p>
+              </div>
+
+              {/* Center Interactive Mini Phone */}
+              <div className="relative z-10 w-full max-w-[310px] rounded-[2.5rem] border-[6px] border-[#1C1917] bg-[#1C1917] p-1.5 shadow-2xl">
+                <div className="mb-1.5 flex items-center justify-between px-3 pt-1 font-mono text-[10px] text-zinc-400">
+                  <span>9:41</span>
+                  <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] text-zinc-200">
+                    greet.to/for/maya
+                  </span>
+                  <span>♥</span>
+                </div>
+
+                <div className="flex h-[390px] flex-col justify-between overflow-hidden rounded-[2rem] bg-[#FFF8EC] p-5 text-[#1C1917]">
+                  {/* Interactive Hero Scene Tabs */}
+                  <div className="flex justify-center gap-1 rounded-full bg-white/85 p-1 shadow-2xs">
+                    {[
+                      ["birthday", "🎂 Wish"],
+                      ["letter", "💌 Letter"],
+                      ["photos", "📸 Photos"],
+                    ].map(([key, label]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setHeroTab(key)}
+                        className={`flex-1 rounded-full py-1 text-[11px] font-medium transition ${
+                          heroTab === key
+                            ? "bg-[#1C1917] text-white"
+                            : "text-[#6B625B] hover:text-[#1C1917]"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {heroTab === "birthday" && (
+                    <div className="my-auto text-center">
+                      <span className="rounded-full bg-[#FFE4B5] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#B45309]">
+                        27 today!
+                      </span>
+                      <h2 className="mt-2 font-serif text-2xl italic text-[#1C1917]">
+                        Make a wish, Maya.
+                      </h2>
+                      <p className="mt-1 text-[11px] text-[#6B625B]">
+                        {heroCandles.every((c) => !c)
+                          ? "Wish locked in! ✨"
+                          : "Tap the candles to blow them out"}
+                      </p>
+
+                      {/* Clickable Birthday Cake */}
+                      <div className="mt-4 flex flex-col items-center">
+                        <div className="flex items-end gap-4">
+                          {heroCandles.map((lit, i) => (
+                            <button
+                              key={i}
+                              type="button"
+                              onClick={() =>
+                                setHeroCandles((prev) =>
+                                  prev.map((v, idx) => (idx === i ? false : v)),
+                                )
+                              }
+                              className="group flex flex-col items-center focus:outline-none"
+                              title="Tap to blow out"
+                            >
+                              <div className="flex h-6 items-center">
+                                {lit ? (
+                                  <Flame className="animate-flame h-5 w-5 fill-amber-400 text-orange-500 transition group-hover:scale-110" />
+                                ) : (
+                                  <span className="text-[11px] text-zinc-400">💨</span>
+                                )}
+                              </div>
+                              <div className="h-9 w-2.5 rounded-t bg-rose-300" />
+                            </button>
+                          ))}
+                        </div>
+                        <div className="h-4 w-28 rounded-t-xl bg-white shadow-2xs" />
+                        <div className="h-6 w-32 rounded-b-xl bg-[#FDE2E4] shadow-sm" />
+                      </div>
+
+                      {heroCandles.every((c) => !c) && (
+                        <button
+                          type="button"
+                          onClick={() => setHeroCandles([true, true, true])}
+                          className="mt-3 font-mono text-[10px] text-[#B45309] underline"
+                        >
+                          Relight candles
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {heroTab === "letter" && (
+                    <div className="bg-lined-paper my-auto rounded-2xl border border-[#EAE1D6] bg-white p-4 text-left shadow-xs">
+                      <p className="font-serif text-lg italic text-[#1C1917]">Dear Maya,</p>
+                      <p className="mt-2 text-xs leading-[24px] text-[#443D38]">
+                        Somehow you still make every ordinary Tuesday feel like a celebration. Here’s to late-night chai and all our best days ahead.
+                      </p>
+                      <p className="mt-3 text-right font-serif text-sm italic text-[#E14B65]">
+                        — Always, Rohan
+                      </p>
+                    </div>
+                  )}
+
+                  {heroTab === "photos" && (
+                    <div className="my-auto grid grid-cols-2 gap-2.5">
+                      <div className="-rotate-2 rounded-xl bg-white p-1.5 pb-2.5 shadow-sm">
+                        <img
+                          src="https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=400&q=80"
+                          alt=""
+                          className="h-24 w-full rounded-lg object-cover"
+                        />
+                        <p className="mt-1 font-mono text-[9px] text-[#6B625B]">Confetti night</p>
+                      </div>
+                      <div className="rotate-2 rounded-xl bg-white p-1.5 pb-2.5 shadow-sm">
+                        <img
+                          src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=400&q=80"
+                          alt=""
+                          className="h-24 w-full rounded-lg object-cover"
+                        />
+                        <p className="mt-1 font-mono text-[9px] text-[#6B625B]">Us, honestly</p>
+                      </div>
+                    </div>
+                  )}
+
+                  <Link
+                    to="/studio/make-a-wish"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#1C1917] py-2.5 text-xs font-medium text-white transition hover:bg-[#332E2A]"
+                  >
+                    <span>Customize this page</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Floating Bottom-Left Live Countdown Card */}
+              <div className="absolute -left-2 bottom-4 z-20 hidden w-52 rounded-2xl border border-[#F5CED8] bg-[#FFE8EE]/95 p-3.5 shadow-lg backdrop-blur-xs sm:block">
+                <div className="flex items-center justify-between font-mono text-[10px] text-[#9D174D]">
+                  <span>Unlocks at midnight</span>
+                  <span>🔒</span>
+                </div>
+                <div className="mt-2 grid grid-cols-4 gap-1 text-center font-mono">
+                  {[
+                    [days, "D"],
+                    [String(hours).padStart(2, "0"), "H"],
+                    [String(mins).padStart(2, "0"), "M"],
+                    [String(secs).padStart(2, "0"), "S"],
+                  ].map(([val, lbl]) => (
+                    <div key={lbl} className="rounded-lg bg-white/95 py-1">
+                      <div className="text-xs font-semibold text-[#1C1917]">{val}</div>
+                      <div className="text-[8px] text-[#6B625B]">{lbl}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Floating Bottom-Right Music Pill */}
+              <div className="animate-float-slow absolute -right-1 bottom-10 z-20 hidden items-center gap-2.5 rounded-full border border-[#E7DFD5] bg-white px-3.5 py-2 shadow-lg sm:flex">
+                <Disc3 className="animate-spin-slow h-5 w-5 text-[#E14B65]" />
+                <div className="text-left">
+                  <p className="text-[11px] font-semibold leading-none text-[#1C1917]">
+                    “our song”
+                  </p>
+                  <p className="mt-0.5 font-mono text-[9px] text-[#6B625B]">now playing ♪</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Trust Strip */}
+          <div className="mt-12 grid gap-3 rounded-2xl border border-[#E7DFD5] bg-white/80 p-4 backdrop-blur-xs sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              "Make it in your browser, no app",
+              "Pay once, yours forever",
+              "Private link, optional password",
+              "Opens at the exact moment you pick",
+            ].map((item) => (
+              <div key={item} className="flex items-center gap-2 text-xs font-medium text-[#443D38]">
+                <span className="text-[#E14B65]">✦</span>
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Templates Showcase */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <span className="font-mono text-xs uppercase tracking-wider text-[#E14B65]">
+              Curated designs
+            </span>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#1C1917] sm:text-4xl">
+              Start with a <span className="font-serif italic">template.</span>
+            </h2>
+          </div>
+          <Link
+            to="/templates"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1C1917] hover:text-[#E14B65]"
+          >
+            <span>See all {templates.length} templates</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          {occasions.map((occ) => (
+            <button
+              key={occ}
+              type="button"
+              onClick={() => setSelectedOccasion(occ)}
+              className={`rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                selectedOccasion === occ
+                  ? "bg-[#1C1917] text-white"
+                  : "border border-[#E7DFD5] bg-white text-[#6B625B] hover:text-[#1C1917]"
+              }`}
+            >
+              {occ}
+            </button>
+          ))}
+        </div>
+
+        {loading ? (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="h-96 animate-pulse rounded-[1.75rem] bg-[#EFE8DE]" />
+            ))}
+          </div>
+        ) : apiError ? (
+          <div className="mt-8 rounded-3xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+            Could not load templates from the backend ({apiError}). Make sure the backend server is running on port 5000.
+          </div>
+        ) : (
+          <div className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredTemplates.map((template) => (
+              <TemplateCard key={template._id || template.slug} template={template} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="border-y border-[#E7DFD5] bg-[#F5EFE6]/60 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-xl">
+            <span className="font-mono text-xs uppercase tracking-wider text-[#6B625B]">
+              How it works
+            </span>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#1C1917] sm:text-4xl">
+              Ready in <span className="font-serif italic text-[#E14B65]">five minutes.</span>
+            </h2>
+            <p className="mt-3 text-base text-[#6B625B]">
+              No app, no design skills. Everything works right in your browser.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                num: "01",
+                title: "Pick a design",
+                desc: "Birthday, anniversary, sorry, or just because.",
+              },
+              {
+                num: "02",
+                title: "Make it yours",
+                desc: "Your words, photos and a song. Updates live as you type.",
+              },
+              {
+                num: "03",
+                title: "Pay once",
+                desc: "₹99, one time. No subscription. Never expires.",
+              },
+              {
+                num: "04",
+                title: "Share the link",
+                desc: "WhatsApp it or print the QR. Add a password if you like.",
+              },
+            ].map((step) => (
+              <div
+                key={step.num}
+                className="rounded-3xl border border-[#E7DFD5] bg-white p-6 shadow-2xs"
+              >
+                <span className="font-mono text-xs font-medium text-[#E14B65]">{step.num}</span>
+                <h3 className="mt-3 text-lg font-semibold text-[#1C1917]">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#6B625B]">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Details Bento */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <div className="max-w-xl">
+          <span className="font-mono text-xs uppercase tracking-wider text-[#6B625B]">Details</span>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-[#1C1917] sm:text-4xl">
+            Every detail, <span className="font-serif italic">considered.</span>
+          </h2>
+          <p className="mt-3 text-base text-[#6B625B]">
+            Little touches that turn a message into a moment they’ll come back to again and again.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="rounded-3xl border border-[#E7DFD5] bg-white p-6">
+            <Clock className="h-6 w-6 text-[#E14B65]" />
+            <h3 className="mt-4 text-lg font-semibold">Opens at the perfect moment</h3>
+            <p className="mt-2 text-sm text-[#6B625B]">
+              Schedule your gift to unlock at midnight on their birthday—or the second your flight lands.
+            </p>
+          </div>
+          <div className="rounded-3xl border border-[#E7DFD5] bg-white p-6">
+            <Music className="h-6 w-6 text-[#5B4CE2]" />
+            <h3 className="mt-4 text-lg font-semibold">Your song, on cue</h3>
+            <p className="mt-2 text-sm text-[#6B625B]">
+              Add the soundtrack that plays softly as they open the envelope and read your letter.
+            </p>
+          </div>
+          <div className="rounded-3xl border border-[#E7DFD5] bg-white p-6">
+            <Lock className="h-6 w-6 text-[#1F8A5B]" />
+            <h3 className="mt-4 text-lg font-semibold">Private by design</h3>
+            <p className="mt-2 text-sm text-[#6B625B]">
+              Only the person with your link can open it. Add a secret passcode for extra peace of mind.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Real DMs & Reactions */}
+      <section
+        id="love-notes"
+        className="overflow-hidden border-t border-[#E7DFD5] bg-gradient-to-b from-[#F5EFE6]/70 to-[#FBF8F3] py-20"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F5CED8] bg-[#FFE8EE] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-[#C93B54]">
+              <span>❤️</span>
+              <span>Real DMs &amp; Reactions</span>
+            </span>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#1C1917] sm:text-5xl">
+              Straight from <span className="font-serif italic text-[#E14B65]">the DMs.</span>
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[#574F49]">
+              No scripted reviews or corporate ratings. Just unfiltered messages and real reactions from people who made their person feel truly loved.
+            </p>
+          </div>
+        </div>
+
+        {loveNotes.length > 0 && (
+          <div className="marquee-track mt-12 space-y-5">
+            {/* Row 1 */}
+            <div className="flex w-max animate-marquee-left gap-5 px-4">
+              {[...loveNotes, ...loveNotes].map((note, idx) => {
+                const isDark = idx % 3 === 1;
+                return (
+                  <div
+                    key={`r1-${note._id || idx}-${idx}`}
+                    className={`relative w-[330px] shrink-0 rounded-3xl rounded-bl-md border p-5 shadow-sm transition hover:-translate-y-0.5 ${
+                      isDark
+                        ? "border-[#2D2724] bg-[#1C1917] text-[#FBF8F3]"
+                        : "border-[#E7DFD5] bg-white text-[#1C1917]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span
+                        className={`font-mono ${
+                          isDark ? "text-zinc-400" : "text-[#8B8178]"
+                        }`}
+                      >
+                        DM · {note.occasion}
+                      </span>
+                      <span
+                        className={`font-medium ${
+                          isDark ? "text-rose-300" : "text-[#E14B65]"
+                        }`}
+                      >
+                        {note.authorName}
+                      </span>
+                    </div>
+
+                    <p
+                      className={`mt-3 text-sm leading-relaxed ${
+                        isDark ? "text-zinc-100" : "text-[#3F3A36]"
+                      }`}
+                    >
+                      “{note.message}”
+                    </p>
+
+                    <span
+                      className={`absolute -bottom-2.5 right-4 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs shadow-xs ${
+                        isDark
+                          ? "border-[#3A3330] bg-[#292421] text-white"
+                          : "border-[#E7DFD5] bg-[#FFF8F9] text-[#1C1917]"
+                      }`}
+                    >
+                      {note.badge || "❤️"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Row 2 (Reverse Direction) */}
+            <div className="flex w-max animate-marquee-right gap-5 px-4">
+              {[...loveNotes.slice().reverse(), ...loveNotes.slice().reverse()].map((note, idx) => {
+                const isBlush = idx % 3 === 0;
+                return (
+                  <div
+                    key={`r2-${note._id || idx}-${idx}`}
+                    className={`relative w-[330px] shrink-0 rounded-3xl rounded-br-md border p-5 shadow-sm transition hover:-translate-y-0.5 ${
+                      isBlush
+                        ? "border-[#F5CED8] bg-[#FFF2F5] text-[#1C1917]"
+                        : "border-[#E7DFD5] bg-white text-[#1C1917]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="font-mono text-[#8B8178]">DM · {note.occasion}</span>
+                      <span className="font-medium text-[#1C1917]">{note.authorName}</span>
+                    </div>
+
+                    <p className="mt-3 text-sm leading-relaxed text-[#3F3A36]">
+                      “{note.message}”
+                    </p>
+
+                    <span className="absolute -bottom-2.5 left-4 inline-flex items-center gap-1 rounded-full border border-[#E7DFD5] bg-white px-2.5 py-0.5 text-xs shadow-xs">
+                      {note.badge || "❤️"}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Final CTA */}
+      <section className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
+        <div className="rounded-[2.5rem] border border-[#E7DFD5] bg-white px-6 py-14 shadow-sm">
+          <ShieldCheck className="mx-auto h-8 w-8 text-[#E14B65]" />
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#1C1917] sm:text-4xl">
+            Someone’s waiting <span className="font-serif italic">to hear it.</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-sm text-[#6B625B]">
+            Pick a template, pour your heart in, and send it in five minutes.
+          </p>
+          <Link
+            to="/templates"
+            className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#1C1917] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#332E2A]"
+          >
+            <Heart className="h-4 w-4 fill-[#E14B65] text-[#E14B65]" />
+            <span>Start gifting</span>
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
