@@ -18,10 +18,10 @@ import { apiRequest } from "../lib/api";
 const HERO_PHRASES = ["I love you", "Happy birthday", "I’m sorry", "Thank you"];
 
 const HERO_QUICK_LINKS = [
-  { label: "Birthday", slug: "make-a-wish", emoji: "🎂" },
-  { label: "Anniversary", slug: "paper-hearts", emoji: "💖" },
-  { label: "Love letter", slug: "midnight-notes", emoji: "🌙" },
-  { label: "Apology", slug: "white-flag", emoji: "🕊️" },
+  { label: "3D Birthday Room", slug: "knock-birthday-room", emoji: "🎂" },
+  { label: "3D Memory Museum", slug: "knock-memory-room", emoji: "💖" },
+  { label: "3D Midnight Train", slug: "3d-midnight-train", emoji: "🚆" },
+  { label: "3D Apology Door", slug: "knock-apology-room", emoji: "🕊️" },
 ];
 
 export default function HomePage() {
@@ -67,10 +67,21 @@ export default function HomePage() {
   const secs = countdownSec % 60;
 
   const occasions = ["All", ...Array.from(new Set(templates.map((t) => t.occasion)))];
+  const prioritizedTemplates = [...templates].sort((a, b) => {
+    const score = (t) =>
+      (t.previewStyle || "").startsWith("three-room-")
+        ? 3
+        : (t.previewStyle || "").startsWith("three-")
+          ? 2
+          : t.isNewTemplate
+            ? 1
+            : 0;
+    return score(b) - score(a);
+  });
   const filteredTemplates =
     selectedOccasion === "All"
-      ? templates
-      : templates.filter((t) => t.occasion === selectedOccasion);
+      ? prioritizedTemplates
+      : prioritizedTemplates.filter((t) => t.occasion === selectedOccasion);
 
   return (
     <div>

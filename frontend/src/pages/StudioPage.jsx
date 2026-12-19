@@ -121,6 +121,15 @@ export default function StudioPage() {
     interactiveGameType: "hearts",
     photos: [],
     memoryCards: [],
+    secretQuestion: {
+      enabled: true,
+      type: "mcq",
+      prompt: "",
+      options: ["", "", "", ""],
+      answer: "",
+      popupMode: "mixed",
+      popupWords: [],
+    },
     unlockAt: "",
     password: "",
   });
@@ -156,6 +165,17 @@ export default function StudioPage() {
             interactiveGameType: g.interactiveGameType,
             photos: g.photos || [],
             memoryCards: g.memoryCards || [],
+            secretQuestion: {
+              enabled: g.secretQuestion?.enabled ?? true,
+              type: g.secretQuestion?.type || "mcq",
+              prompt: g.secretQuestion?.prompt || "",
+              options: g.secretQuestion?.options?.length
+                ? g.secretQuestion.options
+                : ["", "", "", ""],
+              answer: g.secretQuestion?.answer || "",
+              popupMode: g.secretQuestion?.popupMode || "mixed",
+              popupWords: g.secretQuestion?.popupWords || [],
+            },
             unlockAt: g.unlockAt ? new Date(g.unlockAt).toISOString().slice(0, 16) : "",
             password: "",
           });
@@ -178,6 +198,17 @@ export default function StudioPage() {
             interactiveGameType: t.defaultContent?.interactiveGameType || "hearts",
             photos: t.defaultContent?.photos || [],
             memoryCards: t.defaultContent?.memoryCards || [],
+            secretQuestion: {
+              enabled: t.defaultContent?.secretQuestion?.enabled ?? false,
+              type: t.defaultContent?.secretQuestion?.type || "mcq",
+              prompt: t.defaultContent?.secretQuestion?.prompt || "",
+              options: t.defaultContent?.secretQuestion?.options?.length
+                ? t.defaultContent.secretQuestion.options
+                : ["", "", "", ""],
+              answer: t.defaultContent?.secretQuestion?.answer || "",
+              popupMode: t.defaultContent?.secretQuestion?.popupMode || "mixed",
+              popupWords: t.defaultContent?.secretQuestion?.popupWords || [],
+            },
             unlockAt: "",
             password: "",
           });
@@ -201,6 +232,11 @@ export default function StudioPage() {
       interactiveGameType: form.interactiveGameType,
       photos: form.photos.filter((p) => p.url?.trim()),
       memoryCards: form.memoryCards.filter((c) => c.title?.trim() || c.caption?.trim()),
+      secretQuestion: {
+        ...form.secretQuestion,
+        options: (form.secretQuestion?.options || []).map((o) => o.trim()).filter(Boolean),
+        popupWords: (form.secretQuestion?.popupWords || []).map((w) => w.trim()).filter(Boolean),
+      },
       unlockAt: form.unlockAt || null,
       password: form.password || undefined,
       creatorEmail: buyerEmail,
@@ -545,6 +581,11 @@ export default function StudioPage() {
             {[
               ["letter", "Letter & Names", 0],
               ["memories", "Photos & Notes", 2],
+              ...(template?.previewStyle?.startsWith("three-room-") ||
+              template?.slug?.startsWith("knock-") ||
+              template?.slug?.startsWith("3d-")
+                ? [["box", "3D Box & Question", 3]]
+                : []),
               ["music", "Music & Game", 3],
               ["privacy", "Schedule & Lock", null],
             ].map(([key, label, targetPage]) => (
@@ -872,6 +913,222 @@ export default function StudioPage() {
                       </button>
                     </div>
                   ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {tab === "box" && (
+            <div className="mt-5 space-y-5">
+              <div className="rounded-2xl border border-[#D5E3E0] bg-[#F7FAF9] p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#064E4B]">
+                  Secret Gift Box Question
+                </p>
+                <p className="mt-1 text-xs text-[#4E6765]">
+                  After knocking twice on the 3D door and entering the room, they must answer this personal question to unlock the gift box.
+                </p>
+
+                <div className="mt-3 flex gap-2">
+                  {[
+                    ["mcq", "Multiple Choice (MCQ)"],
+                    ["text", "Type Secret Answer"],
+                  ].map(([val, label]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => {
+                        setPreviewLockMode("none");
+                        setPreviewPage(3);
+                        setForm({
+                          ...form,
+                          secretQuestion: { ...form.secretQuestion, type: val },
+                        });
+                      }}
+                      className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                        form.secretQuestion?.type === val
+                          ? "border-[#064E4B] bg-[#064E4B] text-white"
+                          : "border-[#C6DBD6] bg-white text-[#0B2524]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-4">
+                  <label className="block text-xs font-medium text-[#0B2524]">
+                    Question only the two of you know
+                  </label>
+                  <input
+                    type="text"
+                    value={form.secretQuestion?.prompt || ""}
+                    onFocus={() => {
+                      setPreviewLockMode("none");
+                      setPreviewPage(3);
+                    }}
+                    onChange={(e) => {
+                      setPreviewLockMode("none");
+                      setPreviewPage(3);
+                      setForm({
+                        ...form,
+                        secretQuestion: {
+                          ...form.secretQuestion,
+                          enabled: true,
+                          prompt: e.target.value,
+                        },
+                      });
+                    }}
+                    placeholder="e.g. What did we eat on our first rainy walk?"
+                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
+                  />
+                </div>
+
+                {form.secretQuestion?.type === "mcq" && (
+                  <div className="mt-4">
+                    <label className="block text-xs font-medium text-[#0B2524]">
+                      MCQ Options (click &ldquo;Correct&rdquo; next to the right one)
+                    </label>
+                    <div className="mt-2 space-y-2">
+                      {(form.secretQuestion?.options || ["", "", "", ""]).map((opt, idx) => {
+                        const isCorrect =
+                          opt.trim() &&
+                          opt.trim().toLowerCase() ===
+                            (form.secretQuestion?.answer || "").trim().toLowerCase();
+                        return (
+                          <div key={idx} className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              value={opt}
+                              onChange={(e) => {
+                                const nextOpts = [...(form.secretQuestion?.options || [])];
+                                const oldVal = nextOpts[idx];
+                                nextOpts[idx] = e.target.value;
+                                const updated = {
+                                  ...form.secretQuestion,
+                                  options: nextOpts,
+                                };
+                                if (
+                                  oldVal &&
+                                  oldVal.trim().toLowerCase() ===
+                                    (form.secretQuestion?.answer || "").trim().toLowerCase()
+                                ) {
+                                  updated.answer = e.target.value;
+                                }
+                                setForm({ ...form, secretQuestion: updated });
+                              }}
+                              placeholder={`Option ${idx + 1}`}
+                              className="flex-1 rounded-xl border border-[#C6DBD6] bg-white px-3 py-2 text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setForm({
+                                  ...form,
+                                  secretQuestion: {
+                                    ...form.secretQuestion,
+                                    answer: opt,
+                                  },
+                                })
+                              }
+                              className={`rounded-lg px-2.5 py-2 text-[11px] font-medium transition ${
+                                isCorrect
+                                  ? "bg-[#D98A16] text-white"
+                                  : "border border-[#C6DBD6] bg-white text-[#4E6765] hover:border-[#064E4B]"
+                              }`}
+                            >
+                              {isCorrect ? "Correct ✓" : "Set correct"}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {form.secretQuestion?.type === "text" && (
+                  <div className="mt-4">
+                    <label className="block text-xs font-medium text-[#0B2524]">
+                      Exact secret answer (case-insensitive)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.secretQuestion?.answer || ""}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          secretQuestion: {
+                            ...form.secretQuestion,
+                            answer: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder="e.g. Maggi at 2am"
+                      className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2 text-sm"
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-[#D5E3E0] bg-[#F7FAF9] p-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#064E4B]">
+                  What pops out when the 3D box opens?
+                </p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {[
+                    ["mixed", "Words + Photos"],
+                    ["words", "Words Only"],
+                    ["photos", "Photos Only"],
+                  ].map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => {
+                        setPreviewLockMode("none");
+                        setPreviewPage(4);
+                        setForm({
+                          ...form,
+                          secretQuestion: {
+                            ...form.secretQuestion,
+                            popupMode: mode,
+                          },
+                        });
+                      }}
+                      className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                        (form.secretQuestion?.popupMode || "mixed") === mode
+                          ? "border-[#064E4B] bg-[#064E4B] text-white"
+                          : "border-[#C6DBD6] bg-white text-[#0B2524]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-4">
+                  <label className="block text-xs font-medium text-[#0B2524]">
+                    Pop-up phrases (one per line — e.g. &ldquo;I&apos;m really sorry 🥺&rdquo;, &ldquo;Forgive me?&rdquo;)
+                  </label>
+                  <textarea
+                    rows={5}
+                    value={(form.secretQuestion?.popupWords || []).join("\n")}
+                    onFocus={() => {
+                      setPreviewLockMode("none");
+                      setPreviewPage(4);
+                    }}
+                    onChange={(e) => {
+                      setPreviewLockMode("none");
+                      setPreviewPage(4);
+                      setForm({
+                        ...form,
+                        secretQuestion: {
+                          ...form.secretQuestion,
+                          popupWords: e.target.value.split("\n"),
+                        },
+                      });
+                    }}
+                    placeholder={"I'm really sorry 🥺\nPlease forgive me\nI miss your smile"}
+                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm leading-relaxed focus:border-[#064E4B] focus:outline-none"
+                  />
                 </div>
               </div>
             </div>

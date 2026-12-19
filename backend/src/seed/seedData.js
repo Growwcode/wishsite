@@ -844,6 +844,599 @@ const INITIAL_TEMPLATES = [
       ],
     },
   },
+  {
+    slug: "unsent-letters",
+    title: "Things I Never Said",
+    occasion: "Thank You",
+    tagline: "3D sky lanterns rising over quiet water—for the parents who carried everything silently.",
+    description:
+      "Built for Mom, Dad, or anyone whose quiet sacrifices built your life. Includes an interactive 3D sky-lantern scene where every tap releases a lantern of gratitude.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 8,
+    gamesCount: 5,
+    themeColor: "#141A29",
+    accentColor: "#F5B73B",
+    previewStyle: "three-lanterns",
+    defaultContent: {
+      recipientName: "Maa & Papa",
+      senderName: "Aarav",
+      headline: "I finally understand what you carried.",
+      letterBody:
+        "I didn't notice how tired your hands were until I moved out and started carrying my own weight.\n\nYou skipped things you wanted so I would never feel less than anyone. You hid every worry behind 'eat properly' and 'did you reach safely?'\n\nI don't say it out loud enough—everything good in me started with your quiet sacrifices.",
+      songTitle: "Warm Lanterns — Soft Piano",
+      interactiveGameType: "reasons",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+          caption: "Home will always be you",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=800&q=80",
+          caption: "Everything you gave me",
+        },
+      ],
+      memoryCards: [
+        {
+          title: "What I didn't see back then",
+          caption: "How hard you worked so my childhood felt effortless.",
+        },
+        {
+          title: "The call I always miss",
+          caption: "Every 'have you eaten?' was really 'I love you.'",
+        },
+        {
+          title: "My promise now",
+          caption: "Now it's my turn to make life softer for you.",
+        },
+      ],
+    },
+  },
+  {
+    slug: "quiet-distance",
+    title: "1,000 Miles, One Heartbeat",
+    occasion: "Long Distance",
+    tagline: "Interactive 3D planet & golden light-bridge connecting your two cities across the dark.",
+    description:
+      "For the nights when a phone screen isn't enough—rotate a 3D night cosmos linking your two cities and send pulses across the miles.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 8,
+    gamesCount: 6,
+    themeColor: "#0A0F24",
+    accentColor: "#F9A8D4",
+    previewStyle: "three-cosmos",
+    defaultContent: {
+      recipientName: "Meher",
+      senderName: "Kabir",
+      headline: "I miss being bored in the same room as you.",
+      letterBody:
+        "People think long distance is about missing the big dates. It isn't.\n\nIt's reaching for your hand in a cab and grabbing air. It's wanting to show you a funny dog on the street without needing to take a photo first. It's falling asleep on a muted call just so the room doesn't feel so quiet.\n\nNo matter how many kilometres sit between us right now, you are still the closest person in my life.",
+      songTitle: "Across Timezones — Midnight Keys",
+      interactiveGameType: "hearts",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80",
+          caption: "Same sky, different clocks",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
+          caption: "Counting sleeps till arrivals",
+        },
+      ],
+      memoryCards: [
+        {
+          title: "3:00 AM calls",
+          caption: "Hearing you breathe on the line until I fall asleep.",
+        },
+        {
+          title: "At the airport gate",
+          caption: "Everything in me is counting down to that hug.",
+        },
+      ],
+    },
+  },
+  {
+    slug: "still-here",
+    title: "If I Could Turn Back Yesterday",
+    occasion: "Apology",
+    tagline: "3D raindrops turning into warm golden light—a raw, ego-free apology from the heart.",
+    description:
+      "When pride got in the way of someone you truly love. Let them watch 3D rain warm into golden peace as they read every honest word.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 7,
+    gamesCount: 5,
+    themeColor: "#0F172A",
+    accentColor: "#60A5FA",
+    previewStyle: "three-rain",
+    defaultContent: {
+      recipientName: "Ananya",
+      senderName: "Rohan",
+      headline: "Winning an argument with you is the loneliest thing in the world.",
+      letterBody:
+        "I replayed yesterday a hundred times, and every time I wish I had stopped, held your hand, and actually listened.\n\nI let my pride speak louder than my love for you. You deserved patience, softness, and someone who protects your peace—not someone who adds to the hurt.\n\nTake all the time you need. I'm not asking you to forget it instantly; I just want you to know I see where I failed you, and I'm truly sorry.",
+      songTitle: "After the Rain — Solo Piano",
+      interactiveGameType: "apology",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
+          caption: "Your peace matters more than my pride",
+        },
+      ],
+      memoryCards: [
+        {
+          title: "No excuses",
+          caption: "I hurt you, and I take full responsibility.",
+        },
+        {
+          title: "Still choosing you",
+          caption: "Waiting gently whenever you're ready to talk.",
+        },
+      ],
+    },
+  },
+  {
+    slug: "years-of-you",
+    title: "The Day Everything Changed",
+    occasion: "Anniversary",
+    tagline: "A sculpted 3D beating crystal heart surrounded by orbiting golden stardust.",
+    description:
+      "For the person who saw you at your worst and stayed until you learned to love yourself too.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 9,
+    gamesCount: 6,
+    themeColor: "#1B0B14",
+    accentColor: "#FB7185",
+    previewStyle: "three-heart",
+    defaultContent: {
+      recipientName: "Aditi",
+      senderName: "Dev",
+      headline: "You taught me what feeling safe actually feels like.",
+      letterBody:
+        "Thank you for loving the version of me that didn't even know how to love itself yet.\n\nYou didn't just stay for the easy sunsets and dressed-up dinners—you sat beside me on the anxious nights, remembered the tiny things I thought nobody noticed, and turned ordinary Tuesdays into the life I used to pray for.\n\nIf I had to live every lifetime over, I'd look for you in every single one.",
+      songTitle: "Heartbeat — Warm Strings",
+      interactiveGameType: "hearts",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
+          caption: "Still my favourite home",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
+          caption: "Every ordinary Tuesday",
+        },
+      ],
+      memoryCards: [
+        {
+          title: "When I was anxious",
+          caption: "You never told me I was 'too much'—you just held me closer.",
+        },
+        {
+          title: "My favourite truth",
+          caption: "Loving you is the easiest thing I've ever done.",
+        },
+      ],
+    },
+  },
+  {
+    slug: "candle-in-the-dark",
+    title: "For the Nights You Felt Alone",
+    occasion: "Best Friends Day",
+    tagline: "3D breathing fireflies in a calm twilight forest—when someone you love is quietly struggling.",
+    description:
+      "A gentle sanctuary page for the friend who always holds everyone else together while hurting quietly.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 7,
+    gamesCount: 5,
+    themeColor: "#06231F",
+    accentColor: "#34D399",
+    previewStyle: "three-fireflies",
+    defaultContent: {
+      recipientName: "Riya",
+      senderName: "Zoya",
+      headline: "You don't have to be strong when you're with me.",
+      letterBody:
+        "I know you're the one everyone calls when their world feels heavy, and I know how hard it is to admit when yours does too.\n\nYou don't have to pretend you're okay in front of me. You don't have to fix anything tonight. Even if you don't want to say a single word, I'll sit with you in the quiet until morning comes.\n\nI am so grateful you exist, exactly as you are.",
+      songTitle: "Quiet Forest — Soft Ambient",
+      interactiveGameType: "reasons",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+          caption: "Always in your corner",
+        },
+      ],
+      memoryCards: [
+        {
+          title: "2 AM rule",
+          caption: "Call me anytime—no warning needed, no burden ever.",
+        },
+        {
+          title: "Remember this",
+          caption: "You have survived 100% of your hardest days so far.",
+        },
+      ],
+    },
+  },
+  {
+    slug: "another-candle",
+    title: "You Made It Another Year",
+    occasion: "Birthday",
+    tagline: "3D golden wish orbs & stardust halo—for someone who survived a heavy year and still shines.",
+    description:
+      "More than confetti—an emotional birthday tribute celebrating their resilience, growth, and every quiet battle they won this year.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 8,
+    gamesCount: 6,
+    themeColor: "#1A140B",
+    accentColor: "#FBBF24",
+    previewStyle: "three-wishorbs",
+    defaultContent: {
+      recipientName: "Sana",
+      senderName: "Tara",
+      headline: "Before you blow out the candles, look how far you came.",
+      letterBody:
+        "This year wasn't always gentle with you. There were days nobody saw how hard you were trying just to get through the week.\n\nAnd yet, here you are—still kind, still showing up, still carrying light for everyone around you. Before you make a wish today, pause for one second and be proud of the person who made it here.\n\nI hope this new year finally gives you back all the softness you've always given everyone else.",
+      songTitle: "Golden Dawn — Warm Chimes",
+      interactiveGameType: "candles",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=80",
+          caption: "Still shining",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80",
+          caption: "Your gentle new year",
+        },
+      ],
+      memoryCards: [
+        {
+          title: "What I admire most",
+          caption: "How gentle you stayed even when life was rough.",
+        },
+        {
+          title: "My birthday wish for you",
+          caption: "Peace that stays, and people who show up for you.",
+        },
+      ],
+    },
+  },
+  {
+    slug: "knock-apology-room",
+    title: "Knock Twice: I'm Sorry",
+    occasion: "Apology",
+    tagline: "3D door to knock twice, enter a rainy apology room & unlock a gift box bursting with 'I'm sorry' + memories.",
+    description:
+      "Knock twice on a 3D wooden door to enter a quiet candlelit room, answer a personal secret question only both of you know, and watch heartfelt 'I'm sorry' notes and photos rise continuously from the 3D gift box.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 5,
+    gamesCount: 4,
+    themeColor: "#0F172A",
+    accentColor: "#F59E0B",
+    previewStyle: "three-room-apology",
+    defaultContent: {
+      recipientName: "Ananya",
+      senderName: "Rohan",
+      headline: "I left something inside this room for you.",
+      letterBody:
+        "I stood outside your door replaying every word I wish I never said.\n\nYou didn't deserve my silence, and you never deserved to feel unheard. My pride was loud, and I am so sorry I let it come between us.\n\nPlease open the box—every note rising out of it is me meaning it with my whole heart.",
+      songTitle: "Rainy Room — Soft Piano",
+      interactiveGameType: "apology",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
+          caption: "The day we laughed in the rain",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
+          caption: "I never want to lose this",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
+          caption: "Your smile means everything",
+        },
+      ],
+      memoryCards: [
+        { title: "No excuses", caption: "I was wrong, and I'm owning it completely." },
+        { title: "My promise", caption: "I'll listen first next time, always." },
+      ],
+      secretQuestion: {
+        enabled: true,
+        type: "mcq",
+        prompt: "Only the two of us know: Where did we get caught in the rain together?",
+        options: ["Marine Drive", "Outside that tiny chai stall", "At the metro gate"],
+        answer: "Outside that tiny chai stall",
+        popupMode: "mixed",
+        popupWords: [
+          "I'm really sorry 🥺",
+          "You mean the world to me",
+          "I shouldn't have hurt you",
+          "Please forgive me?",
+          "Missing your smile",
+          "I choose you over my pride",
+        ],
+      },
+    },
+  },
+  {
+    slug: "knock-birthday-room",
+    title: "3D Cake & Candles Surprise",
+    occasion: "Birthday",
+    tagline: "Blow out all 3 glowing 3D cake candles, answer your private riddle & burst open the birthday box.",
+    description:
+      "A festive 3D party stage featuring a two-tier frosted birthday cake with flickering candles to blow out one by one, floating balloons, and a secret-question birthday box full of readable wishes and photos.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 5,
+    gamesCount: 4,
+    themeColor: "#142422",
+    accentColor: "#FBBF24",
+    previewStyle: "three-room-birthday",
+    defaultContent: {
+      recipientName: "Maya",
+      senderName: "Aarav",
+      headline: "Step inside—I decorated this whole room for you.",
+      letterBody:
+        "Before the noise of the day starts, I wanted you to have a quiet little room made only for you.\n\nThank you for making every ordinary week feel warmer just by being in it. Everything coming out of this gift box is a small piece of how grateful I am you were born.",
+      songTitle: "Midnight Surprise — Warm Keys",
+      interactiveGameType: "candles",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80",
+          caption: "Confetti & pure joy",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80",
+          caption: "Your brightest year yet",
+        },
+      ],
+      memoryCards: [
+        { title: "My wish for you", caption: "Soft mornings and loud laughs all year." },
+        { title: "Never forget", caption: "You are deeply, endlessly loved." },
+      ],
+      secretQuestion: {
+        enabled: true,
+        type: "text",
+        prompt: "Only we know: What is my secret nickname for you? (Hint: sunshine)",
+        options: [],
+        answer: "sunshine",
+        popupMode: "mixed",
+        popupWords: [
+          "Happy Birthday! 🎂",
+          "So proud of you ✨",
+          "Make a huge wish",
+          "You deserve the world",
+          "Forever cheering for you 💖",
+        ],
+      },
+    },
+  },
+  {
+    slug: "knock-memory-room",
+    title: "Connect Our Stars (3D Sky)",
+    occasion: "Anniversary",
+    tagline: "Tap 5 glowing 3D stars to draw a golden heart constellation in the sky & unlock your memory vault.",
+    description:
+      "They light up five 3D stars one by one to draw a glowing constellation heart across the night sky, then answer a question only the two of you know to open all your photos and love notes.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 5,
+    gamesCount: 4,
+    themeColor: "#1F0D18",
+    accentColor: "#FB7185",
+    previewStyle: "three-room-anniversary",
+    defaultContent: {
+      recipientName: "Aditi",
+      senderName: "Kabir",
+      headline: "Every memory we built lives inside this room.",
+      letterBody:
+        "If I could build us a quiet room away from the rush of the world, this is what it would feel like.\n\nThank you for every late-night talk, every forehead kiss, and every time you stayed when things got hard. Unlock our box and watch our best moments float up.",
+      songTitle: "Our Room — Acoustic Strings",
+      interactiveGameType: "hearts",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
+          caption: "Still choosing you",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
+          caption: "Home is wherever you are",
+        },
+      ],
+      memoryCards: [
+        { title: "First date", caption: "Neither of us wanted the evening to end." },
+        { title: "Still us", caption: "My favourite person in every room." },
+      ],
+      secretQuestion: {
+        enabled: true,
+        type: "mcq",
+        prompt: "Only we know: What did we eat on our very first date?",
+        options: ["Cold coffee & fries", "Street momos", "Late night pizza"],
+        answer: "Cold coffee & fries",
+        popupMode: "mixed",
+        popupWords: [
+          "Still falling for you 💖",
+          "You feel like home",
+          "Thank you for staying",
+          "Forever my favourite person",
+          "Every ordinary day with you ✨",
+        ],
+      },
+    },
+  },
+  {
+    slug: "knock-midnight-room",
+    title: "3D Wax-Seal Time Capsule",
+    occasion: "Long Distance",
+    tagline: "Break the crimson wax seal on an orbiting 3D brass capsule & unlock comforting notes across the miles.",
+    description:
+      "For the nights distance hurts most—let them crack open a floating 3D wax-sealed capsule under a glowing moon and unlock your hidden care package of notes and photos.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 5,
+    gamesCount: 4,
+    themeColor: "#0A0F24",
+    accentColor: "#A78BFA",
+    previewStyle: "three-room-midnight",
+    defaultContent: {
+      recipientName: "Meher",
+      senderName: "Dev",
+      headline: "Since I couldn't fly over tonight, I left my door unlocked.",
+      letterBody:
+        "I hate that all I can send right now is a screen instead of a real hug.\n\nSo knock twice, step inside, and open the box I packed for you. Until I'm standing at your actual front door, I'm right here.",
+      songTitle: "2 AM Visit — Ambient Keys",
+      interactiveGameType: "hearts",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80",
+          caption: "Counting sleeps until we meet",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+          caption: "Never too far",
+        },
+      ],
+      memoryCards: [
+        { title: "When you miss me", caption: "Open this box anytime at 2 AM." },
+        { title: "Next reunion", caption: "I'm not letting go for five whole minutes." },
+      ],
+      secretQuestion: {
+        enabled: true,
+        type: "text",
+        prompt: "Only we know: Which city are we meeting in next? (Hint: mumbai)",
+        options: [],
+        answer: "mumbai",
+        popupMode: "mixed",
+        popupWords: [
+          "I miss you so much 🌙",
+          "Almost in the same city",
+          "Sending a 5-minute hug",
+          "You're never alone",
+          "Counting down the days ✨",
+        ],
+      },
+    },
+  },
+  {
+    slug: "3d-midnight-train",
+    title: "The Midnight Train to You",
+    occasion: "Long Distance",
+    tagline: "Slide open the 3D train cabin door while city lights rush past the window & unlock the keepsake suitcase.",
+    description:
+      "A living 3D vintage sleeper cabin with city lights streaking outside the arched window, your photos framed on the wall, and a locked leather suitcase opened only by a secret answer.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 5,
+    gamesCount: 4,
+    themeColor: "#090F1D",
+    accentColor: "#FBBF24",
+    previewStyle: "three-room-train",
+    defaultContent: {
+      recipientName: "Tara",
+      senderName: "Nikhil",
+      headline: "Coach 07 · Every mile is bringing me back to you.",
+      letterBody:
+        "Whenever the distance feels heavier than usual, I imagine catching the midnight train straight to your station.\n\nSlide the cabin door open, watch the city lights pass outside our window, and unlock the suitcase I packed with everything I never want you to forget.",
+      songTitle: "Midnight Express — Warm Piano",
+      interactiveGameType: "hearts",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80",
+          caption: "Every trip feels short with you",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
+          caption: "Counting stations till home",
+        },
+      ],
+      memoryCards: [
+        { title: "Seat 07", caption: "Window seat forever saved for you." },
+        { title: "Next arrival", caption: "I'm bringing warm hugs and zero goodbyes." },
+      ],
+      secretQuestion: {
+        enabled: true,
+        type: "mcq",
+        prompt: "Ticket check: What is our favourite late-night travel ritual?",
+        options: ["Window seat & shared earphones", "Sleeping past our stop", "Arguing over snacks"],
+        answer: "Window seat & shared earphones",
+        popupMode: "mixed",
+        popupWords: [
+          "Next stop: your arms 🚆",
+          "Worth every mile",
+          "Seat reserved for you",
+          "Always coming back to you ✨",
+        ],
+      },
+    },
+  },
+  {
+    slug: "3d-vinyl-studio",
+    title: "Side A / Side B: 3D Vinyl Player",
+    occasion: "Love letter",
+    tagline: "Drop the brass tonearm onto a spinning 3D vinyl record, play memory tracks & unlock the hidden track.",
+    description:
+      "A warm walnut 3D turntable where dropping the needle spins your record, reveals personal tracks, and unlocks a hidden track filled with your photos and heartfelt lines via a secret question.",
+    price: 99,
+    isNewTemplate: true,
+    isActive: true,
+    pagesCount: 5,
+    gamesCount: 4,
+    themeColor: "#120D0A",
+    accentColor: "#FB923C",
+    previewStyle: "three-room-vinyl",
+    defaultContent: {
+      recipientName: "Zoya",
+      senderName: "Aryan",
+      headline: "Side A: Every moment I fell a little harder for you.",
+      letterBody:
+        "Some songs remind me of you so loudly I have to smile in the middle of the street.\n\nStep into our little studio, drop the needle on the 3D turntable, and unlock the sleeve box with the song that started it all.",
+      songTitle: "Side A — Late Night Acoustic",
+      interactiveGameType: "reasons",
+      photos: [
+        {
+          url: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+          caption: "Our unspoken soundtrack",
+        },
+        {
+          url: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80",
+          caption: "On repeat forever",
+        },
+      ],
+      memoryCards: [
+        { title: "Track 01", caption: "The first time you sang along in the car." },
+        { title: "Hidden Track", caption: "Nobody else sounds like home." },
+      ],
+      secretQuestion: {
+        enabled: true,
+        type: "text",
+        prompt: "Only we know: What is our favourite word for us? (Hint: forever)",
+        options: [],
+        answer: "forever",
+        popupMode: "mixed",
+        popupWords: [
+          "You are my favourite song 🎵",
+          "Track 01: Us forever",
+          "Play it again at 2 AM",
+          "Nobody else sounds like home 💖",
+        ],
+      },
+    },
+  },
 ];
 
 const INITIAL_LOVE_NOTES = [

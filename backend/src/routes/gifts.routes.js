@@ -72,6 +72,7 @@ router.post("/", optionalAuth, async (req, res) => {
       interactiveGameType,
       photos,
       memoryCards,
+      secretQuestion,
       unlockAt,
       password,
       creatorEmail,
@@ -124,6 +125,7 @@ router.post("/", optionalAuth, async (req, res) => {
         interactiveGameType || template.defaultContent?.interactiveGameType || "hearts",
       photos: Array.isArray(photos) ? photos : [],
       memoryCards: Array.isArray(memoryCards) ? memoryCards : [],
+      secretQuestion: secretQuestion || template.defaultContent?.secretQuestion || undefined,
       unlockAt: unlockAt ? new Date(unlockAt) : null,
       passwordHash,
       hasPassword,
@@ -173,6 +175,7 @@ router.patch("/:id", optionalAuth, async (req, res) => {
       "interactiveGameType",
       "photos",
       "memoryCards",
+      "secretQuestion",
       "unlockAt",
       "creatorEmail",
     ];

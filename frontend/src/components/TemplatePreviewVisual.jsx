@@ -1,5 +1,6 @@
 import {
   Award,
+  Box,
   Camera,
   Check,
   Coffee,
@@ -14,6 +15,236 @@ import {
   Star,
   Sun,
 } from "lucide-react";
+import { useState } from "react";
+import ThreeGiftScene from "./ThreeGiftScene";
+
+const THREE_CARD_META = {
+  "three-lanterns": {
+    scene: "lanterns",
+    bg: "from-[#0D1321] via-[#172033] to-[#262018]",
+    badge: "3D Lanterns",
+    titleColor: "text-amber-200",
+    quote: "“Everything good in me started with your quiet sacrifices.”",
+    hint: "Hover for live 3D lanterns",
+  },
+  "three-cosmos": {
+    scene: "cosmos",
+    bg: "from-[#06091A] via-[#11193D] to-[#24164A]",
+    badge: "3D Cosmos",
+    titleColor: "text-pink-200",
+    quote: "“I miss being bored in the same room as you.”",
+    hint: "Hover for live 3D planet",
+  },
+  "three-rain": {
+    scene: "rain",
+    bg: "from-[#0B1324] via-[#13203B] to-[#1E293B]",
+    badge: "3D Rain & Peace",
+    titleColor: "text-sky-200",
+    quote: "“Winning an argument with you is the loneliest thing.”",
+    hint: "Hover for live 3D rain",
+  },
+  "three-heart": {
+    scene: "heart",
+    bg: "from-[#1A0812] via-[#2E0D1D] to-[#190912]",
+    badge: "3D Crystal Heart",
+    titleColor: "text-rose-200",
+    quote: "“You taught me what feeling safe actually feels like.”",
+    hint: "Hover for live 3D heart",
+  },
+  "three-fireflies": {
+    scene: "fireflies",
+    bg: "from-[#041A17] via-[#072B24] to-[#0B3B31]",
+    badge: "3D Fireflies",
+    titleColor: "text-emerald-200",
+    quote: "“You don’t have to be strong when you’re with me.”",
+    hint: "Hover for live 3D fireflies",
+  },
+  "three-wishorbs": {
+    scene: "wishorbs",
+    bg: "from-[#171108] via-[#261B0B] to-[#1C140A]",
+    badge: "3D Golden Orbs",
+    titleColor: "text-amber-200",
+    quote: "“Before you blow the candles, look how far you came.”",
+    hint: "Hover for live 3D halo",
+  },
+  "three-room-apology": {
+    scene: "rain",
+    bg: "from-[#091022] via-[#131E38] to-[#1E1B2E]",
+    badge: "3D Door · Apology",
+    plaque: "RAINY NIGHT TRUCE",
+    doorColor: "bg-[#4A2512] border-amber-400/50",
+    titleColor: "text-amber-200",
+    quote: "Knock 2× → Candlelit Rain Room",
+    chip: "“I'm really sorry 🥺” + Polaroids",
+    hint: "Hover for live 3D rain · Tap to try",
+  },
+  "three-room-birthday": {
+    scene: "wishorbs",
+    bg: "from-[#091E1C] via-[#10322E] to-[#261A0A]",
+    badge: "3D Cake · Blow Candles",
+    plaque: "MAKE A WISH",
+    doorColor: "bg-[#064E4B] border-amber-300/60",
+    titleColor: "text-amber-200",
+    quote: "Blow 3D Candles → Unlock Gift Box",
+    chip: "3 Wishes + Confetti & Photos",
+    hint: "Hover for 3D party lights · Tap to try",
+  },
+  "three-room-anniversary": {
+    scene: "heart",
+    bg: "from-[#070A1C] via-[#1A0E2E] to-[#160811]",
+    badge: "3D Star Constellation",
+    plaque: "5 STARS TO CONNECT",
+    doorColor: "bg-[#2A103B] border-rose-300/50",
+    titleColor: "text-rose-200",
+    quote: "Connect 5 Stars → Golden Heart Sky",
+    chip: "Starry Vault + Photo Cards",
+    hint: "Hover for 3D starlight · Tap to try",
+  },
+  "three-room-midnight": {
+    scene: "cosmos",
+    bg: "from-[#110B22] via-[#1B1336] to-[#080B1A]",
+    badge: "3D Time Capsule",
+    plaque: "BREAK WAX SEAL",
+    doorColor: "bg-[#312E81] border-rose-400/55",
+    titleColor: "text-violet-200",
+    quote: "Break Wax Seal → Orbiting Capsule",
+    chip: "Secret Lock + Comfort Notes",
+    hint: "Hover for 3D capsule · Tap to try",
+  },
+  "three-room-train": {
+    scene: "lanterns",
+    bg: "from-[#09111E] via-[#172536] to-[#1D150D]",
+    badge: "3D Sleeper Express",
+    plaque: "BOARDING PASS · 07",
+    doorColor: "bg-[#4A2715] border-amber-300/55",
+    titleColor: "text-amber-200",
+    quote: "Board Train → City Lights Window",
+    chip: "Night Cabin + Keepsake Case",
+    hint: "Hover for 3D cabin glow · Tap to try",
+  },
+  "three-room-vinyl": {
+    scene: "fireflies",
+    bg: "from-[#140D09] via-[#26160E] to-[#1A130E]",
+    badge: "3D Vinyl Turntable",
+    plaque: "SIDE A · ON AIR",
+    doorColor: "bg-[#3F2213] border-orange-300/55",
+    titleColor: "text-orange-200",
+    quote: "Drop Needle → Spin Memory Vinyl",
+    chip: "3 Tracks + Hidden Track Lock",
+    hint: "Hover for 3D soundstage · Tap to try",
+  },
+};
+
+function ThreeCardPreview({ style, recipient, headline }) {
+  const [hovered, setHovered] = useState(false);
+  const meta = THREE_CARD_META[style];
+  const isRoom = style.startsWith("three-room-");
+
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className={`relative flex h-72 flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-b ${meta.bg} p-4 text-white`}
+    >
+      {hovered ? (
+        <ThreeGiftScene
+          sceneType={meta.scene}
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-90"
+        />
+      ) : (
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-36 w-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-300/15 blur-2xl" />
+      )}
+
+      <div className="relative z-10 flex items-center justify-between font-mono text-[10px]">
+        <span className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/50 px-2.5 py-0.5 text-amber-200 backdrop-blur-xs">
+          <Box className="h-3 w-3" /> {meta.badge}
+        </span>
+        <span className="text-white/75">For {recipient}</span>
+      </div>
+
+      {isRoom ? (
+        <div className="relative z-10 my-auto flex items-center justify-center gap-3.5 px-1">
+          {/* Miniature 3D Architectural Door / Window Silhouette */}
+          <div
+            className={`relative flex h-36 w-24 shrink-0 flex-col items-center justify-between rounded-t-xl border-2 p-2 shadow-2xl transition-transform duration-300 ${meta.doorColor} ${
+              hovered ? "-rotate-y-12 scale-105" : ""
+            }`}
+          >
+            <div className="w-full rounded border border-amber-300/60 bg-black/75 px-1 py-1 text-center">
+              <p className="truncate font-mono text-[6px] tracking-wider text-amber-200">
+                {meta.plaque}
+              </p>
+              <p className="truncate font-serif text-[10px] italic text-white">
+                For {recipient}
+              </p>
+            </div>
+
+            {style === "three-room-vinyl" ? (
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-zinc-700 bg-zinc-950 shadow-inner">
+                <div className="h-4 w-4 rounded-full bg-amber-400" />
+              </div>
+            ) : style === "three-room-train" ? (
+              <div className="h-11 w-14 overflow-hidden rounded-t-lg border border-amber-300/50 bg-[#040915] p-1">
+                <div className="mt-2 h-0.5 w-8 rounded-full bg-amber-300/80" />
+                <div className="mt-2 ml-3 h-0.5 w-6 rounded-full bg-sky-300/70" />
+              </div>
+            ) : style === "three-room-birthday" ? (
+              <div className="flex flex-col items-center">
+                <div className="flex gap-1.5">
+                  <span className="h-2.5 w-1 rounded-full bg-amber-300" />
+                  <span className="h-2.5 w-1 rounded-full bg-rose-300" />
+                  <span className="h-2.5 w-1 rounded-full bg-amber-300" />
+                </div>
+                <div className="mt-0.5 h-3 w-10 rounded-t bg-pink-400" />
+                <div className="h-4 w-14 rounded-b bg-amber-100" />
+              </div>
+            ) : style === "three-room-anniversary" ? (
+              <div className="flex items-center gap-1">
+                <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+                <Heart className="h-5 w-5 fill-rose-400 text-rose-300" />
+                <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+              </div>
+            ) : style === "three-room-midnight" ? (
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-amber-300 bg-rose-600 shadow-lg">
+                <Sparkles className="h-4 w-4 text-amber-100" />
+              </div>
+            ) : (
+              <div className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-amber-300/80 bg-amber-400/15">
+                <div className="h-1.5 w-1.5 rounded-full bg-amber-300" />
+              </div>
+            )}
+
+            <div className="h-1 w-16 rounded-full bg-amber-200/80 blur-[1px]" />
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-1.5 text-left">
+            <p className={`font-serif text-base italic leading-snug ${meta.titleColor}`}>
+              {meta.quote}
+            </p>
+            <p className="line-clamp-2 text-[11px] leading-snug text-white/80">
+              {headline}
+            </p>
+            <span className="inline-block rounded-lg border border-white/15 bg-black/45 px-2 py-1 font-mono text-[9px] text-amber-100">
+              {meta.chip}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="relative z-10 my-auto rounded-2xl border border-white/15 bg-black/35 p-4 text-center backdrop-blur-xs">
+          <p className={`font-serif text-lg italic leading-snug ${meta.titleColor}`}>
+            {meta.quote}
+          </p>
+          <p className="mt-2 line-clamp-2 text-[11px] text-white/75">{headline}</p>
+        </div>
+      )}
+
+      <div className="relative z-10 flex items-center justify-between font-mono text-[10px] text-white/75">
+        <span>{hovered ? "3D WebGL active ✦" : meta.hint}</span>
+        <span>Three.js 3D</span>
+      </div>
+    </div>
+  );
+}
 
 function BarcodeSvg({ dark = false }) {
   const widths = [2, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 3, 1, 2, 1, 2, 2, 1];
@@ -57,6 +288,16 @@ export default function TemplatePreviewVisual({ template }) {
   const photos = template?.defaultContent?.photos || [];
   const p1 = photos[0]?.url;
   const p2 = photos[1]?.url || p1;
+
+  if (THREE_CARD_META[style]) {
+    return (
+      <ThreeCardPreview
+        style={style}
+        recipient={recipient}
+        headline={template?.defaultContent?.headline || template?.tagline}
+      />
+    );
+  }
 
   // 1. Wish Jar (Glowing Star Jar)
   if (slug === "wish-jar") {

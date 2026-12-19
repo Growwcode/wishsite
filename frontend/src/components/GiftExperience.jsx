@@ -24,6 +24,23 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { startAmbientMusic, stopAmbientMusic } from "../lib/audio";
+import ThreeGiftScene from "./ThreeGiftScene";
+import ThreeStoryRoom from "./ThreeStoryRoom";
+
+const THREE_STYLE_MAP = {
+  "three-lanterns": "lanterns",
+  "three-cosmos": "cosmos",
+  "three-heart": "heart",
+  "three-rain": "rain",
+  "three-fireflies": "fireflies",
+  "three-wishorbs": "wishorbs",
+  "unsent-letters": "lanterns",
+  "quiet-distance": "cosmos",
+  "years-of-you": "heart",
+  "still-here": "rain",
+  "candle-in-the-dark": "fireflies",
+  "another-candle": "wishorbs",
+};
 
 export default function GiftExperience({
   gift,
@@ -59,6 +76,8 @@ export default function GiftExperience({
   const [balloonsPopped, setBalloonsPopped] = useState([false, false, false, false]);
   const [ovationCount, setOvationCount] = useState(0);
   const [chatHearted, setChatHearted] = useState(false);
+  const [threePulse, setThreePulse] = useState(0);
+  const [threeActionCount, setThreeActionCount] = useState(0);
 
   const [reactionEmoji, setReactionEmoji] = useState("❤️");
   const [reactionMsg, setReactionMsg] = useState("");
@@ -102,9 +121,43 @@ export default function GiftExperience({
   const isCoffeeTruce = tplSlug === "coffee-truce";
   const isCongrats = tplSlug === "you-did-it";
   const isEvidence = tplSlug === "partner-in-crime" || tplSlug === "chaos-magazine";
+  const threeSceneType = THREE_STYLE_MAP[style] || THREE_STYLE_MAP[tplSlug] || "";
+  const isThreeTemplate = Boolean(threeSceneType);
+  const isThreeRoom =
+    style.startsWith("three-room-") ||
+    tplSlug.startsWith("knock-") ||
+    tplSlug.startsWith("3d-");
+
+  if (isThreeRoom) {
+    const roomStageMap = {
+      0: "door",
+      1: "open",
+      2: "open",
+      3: "question",
+      4: "open",
+    };
+    return (
+      <ThreeStoryRoom
+        gift={gift}
+        allowReaction={allowReaction}
+        onSubmitReaction={onSubmitReaction}
+        compact={compact}
+        forcedStage={
+          activePage !== undefined ? roomStageMap[activePage] : undefined
+        }
+      />
+    );
+  }
 
   const isDarkTheme =
-    isMidnightChat || isBoardingPass || isNightSky || isWishJar || isVinyl || isArcade || isCinema;
+    isThreeTemplate ||
+    isMidnightChat ||
+    isBoardingPass ||
+    isNightSky ||
+    isWishJar ||
+    isVinyl ||
+    isArcade ||
+    isCinema;
 
   const photos = gift?.photos?.length
     ? gift.photos
@@ -139,6 +192,14 @@ export default function GiftExperience({
 
   // Shell background classes per world
   const getShellClasses = () => {
+    if (isThreeTemplate) {
+      if (threeSceneType === "heart") return "border-[#4C0519] bg-[#160710] text-white";
+      if (threeSceneType === "fireflies") return "border-[#064E3B] bg-[#041A17] text-white";
+      if (threeSceneType === "rain") return "border-[#1E3A8A] bg-[#0B1324] text-white";
+      if (threeSceneType === "wishorbs") return "border-[#78350F] bg-[#171108] text-white";
+      if (threeSceneType === "cosmos") return "border-[#312E81] bg-[#06091A] text-white";
+      return "border-[#334155] bg-[#0D1321] text-white";
+    }
     if (isMidnightChat) return "border-[#2D254D] bg-[#131022] text-white";
     if (isBoardingPass) return "border-[#3B2E7E] bg-gradient-to-b from-[#1E1B4B] to-[#312E81] text-white";
     if (isNightSky) return "border-[#283068] bg-gradient-to-b from-[#090D1E] via-[#171B3D] to-[#262559] text-white";
@@ -151,6 +212,50 @@ export default function GiftExperience({
   };
 
   const renderCover = () => {
+    if (isThreeTemplate) {
+      const actionLabel =
+        threeSceneType === "lanterns"
+          ? "Read the unsent letters"
+          : threeSceneType === "cosmos"
+            ? "Cross the miles"
+            : threeSceneType === "rain"
+              ? "Read when you're ready"
+              : threeSceneType === "heart"
+                ? "Open our story"
+                : threeSceneType === "fireflies"
+                  ? "Sit with me awhile"
+                  : "Unwrap your year";
+      return (
+        <div className="animate-pop-in mx-auto flex h-full max-w-sm flex-col justify-between py-2 text-center">
+          <span className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/40 px-3 py-1 font-mono text-[10px] text-amber-200 backdrop-blur-md">
+            <Sparkles className="h-3 w-3" /> Interactive 3D · Drag or tap background
+          </span>
+
+          <div className="mt-auto rounded-3xl border border-white/15 bg-black/45 p-5 backdrop-blur-md">
+            <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-white/70">
+              Made deeply for
+            </p>
+            <h2 className="mt-1 font-serif text-4xl italic text-white">
+              {gift?.recipientName || "You"}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-white/85">{gift?.headline}</p>
+            <p className="mt-3 font-mono text-[11px] text-amber-200/80">
+              From {gift?.senderName}
+            </p>
+            <button
+              type="button"
+              onClick={() => setPage(1)}
+              className="mt-5 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold text-[#0B1324] shadow-lg transition hover:opacity-95"
+              style={{ backgroundColor: accent }}
+            >
+              <span>{actionLabel}</span>
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     if (isVinyl) {
       return (
         <div className="animate-pop-in mx-auto max-w-sm text-center">
@@ -543,9 +648,9 @@ export default function GiftExperience({
       );
     }
 
-    if (isVinyl || isArcade || isCinema || isBoardingPass || isNightSky || isWishJar) {
+    if (isThreeTemplate || isVinyl || isArcade || isCinema || isBoardingPass || isNightSky || isWishJar) {
       return (
-        <div className="animate-pop-in mx-auto w-full max-w-md rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md">
+        <div className="animate-pop-in mx-auto w-full max-w-md rounded-2xl border border-white/15 bg-black/50 p-6 backdrop-blur-md">
           <span className="font-mono text-[10px] uppercase tracking-widest opacity-75">
             {isVinyl
               ? "Album Liner Notes"
@@ -656,6 +761,79 @@ export default function GiftExperience({
   };
 
   const renderInteractive = () => {
+    if (isThreeTemplate) {
+      const promptTitle =
+        threeSceneType === "lanterns"
+          ? "Release a lantern of gratitude"
+          : threeSceneType === "cosmos"
+            ? "Send a heartbeat across the miles"
+            : threeSceneType === "rain"
+              ? "Turn the rain into golden peace"
+              : threeSceneType === "heart"
+                ? "Send a golden pulse to my heart"
+                : threeSceneType === "fireflies"
+                  ? "Release a gentle light in the dark"
+                  : "Send a quiet birthday wish into the sky";
+
+      return (
+        <div className="animate-pop-in mx-auto w-full max-w-md space-y-3 text-center">
+          <div className="rounded-2xl border border-white/15 bg-black/45 p-5 backdrop-blur-md">
+            <p className="font-mono text-[10px] uppercase tracking-widest text-amber-200">
+              Interactive 3D Moment
+            </p>
+            <h3 className="mt-1.5 font-serif text-xl italic text-white">{promptTitle}</h3>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setThreePulse((p) => p + 1);
+                  setThreeActionCount((c) => c + 1);
+                  if (threeSceneType === "rain") {
+                    setTruceAccepted(true);
+                  }
+                }}
+                className="rounded-full px-5 py-2 text-xs font-semibold text-[#0B1324] shadow-md transition hover:scale-105"
+                style={{ backgroundColor: accent }}
+              >
+                {threeSceneType === "rain" && truceAccepted
+                  ? "Peace felt ✦ (Tap again)"
+                  : `Tap 3D scene (${threeActionCount} sent)`}
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-2 text-left">
+            {memoryCards.map((card, idx) => {
+              const isOpen = flippedCard === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setFlippedCard(isOpen ? null : idx);
+                    setThreePulse((p) => p + 1);
+                  }}
+                  className="rounded-xl border border-white/15 bg-black/45 p-3.5 text-left text-white backdrop-blur-md transition hover:border-white/35"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold">{card.title}</span>
+                    <span className="font-mono text-[11px]" style={{ color: accent }}>
+                      {isOpen ? "hide" : "read"}
+                    </span>
+                  </div>
+                  {isOpen && (
+                    <p className="mt-2 text-xs leading-relaxed text-white/85">
+                      {card.caption}
+                    </p>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
     if (isWishJar) {
       const currentWish =
         wishJarIdx >= 0 ? memoryCards[wishJarIdx % memoryCards.length] : null;
@@ -1012,14 +1190,23 @@ export default function GiftExperience({
 
   return (
     <div
-      className={`flex flex-col justify-between overflow-hidden rounded-[2rem] border shadow-xl transition-colors ${
+      className={`relative flex flex-col justify-between overflow-hidden rounded-[2rem] border shadow-xl transition-colors ${
         compact ? "h-[600px]" : "min-h-[640px]"
       } ${getShellClasses()}`}
     >
+      {isThreeTemplate && (
+        <ThreeGiftScene
+          sceneType={threeSceneType}
+          warmed={truceAccepted}
+          pulseSignal={threePulse}
+          className="absolute inset-0 z-0 h-full w-full"
+        />
+      )}
+
       {/* Top Bar */}
       <div
-        className={`flex items-center justify-between border-b px-5 py-3.5 ${
-          isDarkTheme ? "border-white/10 bg-black/25" : "border-[#D5E3E0]/80"
+        className={`relative z-10 flex items-center justify-between border-b px-5 py-3.5 ${
+          isDarkTheme ? "border-white/10 bg-black/35 backdrop-blur-md" : "border-[#D5E3E0]/80"
         }`}
         style={isDarkTheme ? undefined : { backgroundColor: themeBg }}
       >
@@ -1059,7 +1246,7 @@ export default function GiftExperience({
       </div>
 
       {/* Main Story Stage */}
-      <div className="flex flex-1 flex-col justify-center overflow-y-auto px-6 py-6">
+      <div className="relative z-10 flex flex-1 flex-col justify-center overflow-y-auto px-6 py-6">
         {page === 0 && renderCover()}
         {page === 1 && renderLetter()}
         {page === 2 && renderPhotos()}
@@ -1142,9 +1329,9 @@ export default function GiftExperience({
 
       {/* Bottom Stepper */}
       <div
-        className={`flex items-center justify-between border-t px-5 py-3 ${
+        className={`relative z-10 flex items-center justify-between border-t px-5 py-3 ${
           isDarkTheme
-            ? "border-white/10 bg-black/30 text-white"
+            ? "border-white/10 bg-black/40 text-white backdrop-blur-md"
             : "border-[#D5E3E0]/80 bg-white/85 text-[#0B2524]"
         }`}
       >

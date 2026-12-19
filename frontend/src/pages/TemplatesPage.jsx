@@ -32,6 +32,7 @@ const OCCASION_EMOJIS = {
 
 const GAME_FILTERS = [
   { value: "all", label: "All interactions" },
+  { value: "3d-rooms", label: "3D Interactive Rooms & Doors" },
   { value: "candles", label: "Birthday candles" },
   { value: "hearts", label: "Heart tapper" },
   { value: "reasons", label: "Flip notes" },
@@ -85,15 +86,27 @@ export default function TemplatesPage() {
     [templates],
   );
 
+  const orderedTemplates = useMemo(() => {
+    const score = (t) => {
+      if ((t.previewStyle || "").startsWith("three-room-")) return 3;
+      if ((t.previewStyle || "").startsWith("three-")) return 2;
+      if (t.isNewTemplate) return 1;
+      return 0;
+    };
+    return [...templates].sort((a, b) => score(b) - score(a));
+  }, [templates]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = templates.filter((t) => {
+    const list = orderedTemplates.filter((t) => {
       const matchOcc =
         selectedOccasion === "All" ||
         t.occasion.toLowerCase() === selectedOccasion.toLowerCase();
       const matchGame =
         gameFilter === "all" ||
-        t.defaultContent?.interactiveGameType === gameFilter;
+        (gameFilter === "3d-rooms"
+          ? (t.previewStyle || "").startsWith("three-room-")
+          : t.defaultContent?.interactiveGameType === gameFilter);
       const matchSearch =
         !q ||
         t.title.toLowerCase().includes(q) ||
@@ -113,11 +126,11 @@ export default function TemplatesPage() {
       return [...list].sort((a, b) => (b.gamesCount || 0) - (a.gamesCount || 0));
     }
     return list;
-  }, [templates, selectedOccasion, gameFilter, search, sortBy]);
+  }, [orderedTemplates, selectedOccasion, gameFilter, search, sortBy]);
 
   const spotlightTemplate =
-    selectedOccasion === "All" && !search.trim() && gameFilter === "all" && templates.length > 0
-      ? templates[0]
+    selectedOccasion === "All" && !search.trim() && gameFilter === "all" && orderedTemplates.length > 0
+      ? orderedTemplates[0]
       : null;
 
   const handleSurpriseMe = () => {

@@ -48,6 +48,29 @@
   100% { transform: translateY(150px) rotate(280deg); opacity: 0; }
 }
 
+@keyframes boxPopupRise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 40px) scale(0.75);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -155px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -210px) scale(0.92);
+  }
+}
+
+.animate-box-popup {
+  animation: boxPopupRise 5.2s ease-out forwards;
+}
+
 @keyframes marqueeLeft {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
