@@ -61,3 +61,21 @@ export async function uploadImageFile(file) {
   }
   return data;
 }
+
+export async function uploadAudioFile(file) {
+  const token = getToken();
+  const formData = new FormData();
+  formData.append("audio", file);
+
+  const response = await fetch(`${API_URL}/uploads/audio`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  });
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || "Audio upload failed");
+  }
+  return data;
+}

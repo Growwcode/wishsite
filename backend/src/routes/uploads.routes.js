@@ -5,19 +5,43 @@ import multer from "multer";
 
 const router = express.Router();
 
-const ALLOWED_MIME_TYPES = new Set([
+const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
   "image/gif",
 ]);
 
-const upload = multer({
+const ALLOWED_AUDIO_TYPES = new Set([
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/x-wav",
+  "audio/ogg",
+  "audio/mp4",
+  "audio/aac",
+  "audio/x-m4a",
+  "audio/webm",
+]);
+
+const uploadImage = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+    if (!ALLOWED_IMAGE_TYPES.has(file.mimetype)) {
       cb(new Error("Only JPG, PNG, WebP, and GIF images are allowed."));
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+const uploadAudio = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 3 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_AUDIO_TYPES.has(file.mimetype) && !file.mimetype.startsWith("audio/")) {
+      cb(new Error("Only MP3, WAV, M4A, AAC, or OGG audio clips are allowed."));
       return;
     }
     cb(null, true);
@@ -60,7 +84,7 @@ router.get("/config", (_req, res) => {
   });
 });
 
-router.post("/image", upload.single("image"), async (req, res) => {
+router.post("/image", uploadImage.single("image"), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: "No image file provided." });
@@ -102,9 +126,51 @@ router.post("/image", upload.single("image"), async (req, res) => {
   }
 });
 
+router.post("/audio", uploadAudio.single("audio"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: "No audio file provided." });
+    }
+
+    const cfg = getR2Config();
+    if (!cfg.configured) {
+      return res.status(400).json({
+        error: "Cloudflare R2 credentials are not configured in backend/.env.",
+        configured: false,
+      });
+    }
+
+    const rawExt = req.file.originalname.split(".").pop()?.toLowerCase() || "mp3";
+    const safeExt = /^[a-z0-9]{2,5}$/.test(rawExt) ? rawExt : "mp3";
+    const now = new Date();
+    const yyyy = now.getUTCFullYear();
+    const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+    const key = `gifts/audio/${yyyy}/${mm}/${crypto.randomUUID()}.${safeExt}`;
+
+    const client = createR2Client(cfg);
+    await client.send(
+      new PutObjectCommand({
+        Bucket: cfg.bucketName,
+        Key: key,
+        Body: req.file.buffer,
+        ContentType: req.file.mimetype,
+        CacheControl: "public, max-age=31536000, immutable",
+      }),
+    );
+
+    res.status(201).json({
+      url: `${cfg.publicUrl}/${key}`,
+      key,
+      storage: "r2",
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message || "Failed to upload audio to R2." });
+  }
+});
+
 router.use((err, _req, res, _next) => {
   if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
-    return res.status(400).json({ error: "Image must be 5 MB or smaller." });
+    return res.status(400).json({ error: "File exceeds the maximum upload limit (5 MB images / 3 MB audio)." });
   }
   return res.status(400).json({ error: err.message || "Invalid file upload." });
 });

@@ -68,6 +68,7 @@ router.post("/", optionalAuth, async (req, res) => {
       headline,
       letterBody,
       songTitle,
+      songUrl,
       musicEnabled,
       interactiveGameType,
       photos,
@@ -120,6 +121,7 @@ router.post("/", optionalAuth, async (req, res) => {
       headline: headline?.trim() || template.defaultContent?.headline || "Made for you",
       letterBody: letterBody.trim(),
       songTitle: songTitle?.trim() || template.defaultContent?.songTitle || "Our Song",
+      songUrl: typeof songUrl === "string" ? songUrl.trim() : "",
       musicEnabled: musicEnabled !== false,
       interactiveGameType:
         interactiveGameType || template.defaultContent?.interactiveGameType || "hearts",
@@ -171,6 +173,7 @@ router.patch("/:id", optionalAuth, async (req, res) => {
       "headline",
       "letterBody",
       "songTitle",
+      "songUrl",
       "musicEnabled",
       "interactiveGameType",
       "photos",

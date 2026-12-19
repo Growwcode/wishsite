@@ -1171,11 +1171,11 @@ const INITIAL_TEMPLATES = [
   },
   {
     slug: "knock-birthday-room",
-    title: "3D Cake & Candles Surprise",
+    title: "The Door to Your Special Day",
     occasion: "Birthday",
-    tagline: "Blow out all 3 glowing 3D cake candles, answer your private riddle & burst open the birthday box.",
+    tagline: "Knock twice on the twilight entrance, walk inside a decorated 3D room, explore photos & cake, unlock the gift box & reach the birthday reveal.",
     description:
-      "A festive 3D party stage featuring a two-tier frosted birthday cake with flickering candles to blow out one by one, floating balloons, and a secret-question birthday box full of readable wishes and photos.",
+      "Our flagship 11-step 3D birthday experience: start at a realistic twilight porch, knock twice to swing open the door, enter the balloon-lit room, inspect framed photos & blow out 3D candles, unlock the padlocked gift box with a personal question, and celebrate with floating memories and a heartfelt final reveal.",
     price: 99,
     isNewTemplate: true,
     isActive: true,
@@ -1225,11 +1225,11 @@ const INITIAL_TEMPLATES = [
   },
   {
     slug: "knock-memory-room",
-    title: "Connect Our Stars (3D Sky)",
+    title: "Moonlit Dock: Sky Lanterns",
     occasion: "Anniversary",
-    tagline: "Tap 5 glowing 3D stars to draw a golden heart constellation in the sky & unlock your memory vault.",
+    tagline: "Stand on a 3D moonlit lake pier, ignite 5 lantern wishes & release glowing sky lanterns together.",
     description:
-      "They light up five 3D stars one by one to draw a glowing constellation heart across the night sky, then answer a question only the two of you know to open all your photos and love notes.",
+      "Stand at the edge of a reflective 3D lake under the moonlight, ignite five glowing wishes on your hero paper lantern, and unlock your floating photos & love notes.",
     price: 99,
     isNewTemplate: true,
     isActive: true,
@@ -1279,11 +1279,11 @@ const INITIAL_TEMPLATES = [
   },
   {
     slug: "knock-midnight-room",
-    title: "3D Wax-Seal Time Capsule",
+    title: "Across the Miles: 3D Paper Plane",
     occasion: "Long Distance",
-    tagline: "Break the crimson wax seal on an orbiting 3D brass capsule & unlock comforting notes across the miles.",
+    tagline: "Launch a glowing 3D origami plane across two midnight city windows & unlock your care package.",
     description:
-      "For the nights distance hurts most—let them crack open a floating 3D wax-sealed capsule under a glowing moon and unlock your hidden care package of notes and photos.",
+      "Two glowing apartment windows separated by the night sky—launch a 3D paper airplane from your room straight to theirs, then answer your secret question to open notes & photos.",
     price: 99,
     isNewTemplate: true,
     isActive: true,
@@ -1505,6 +1505,74 @@ export async function seedDatabaseIfEmpty() {
     }
     if (upserted > 0) {
       console.log(`Seeded ${upserted} template(s) into MongoDB.`);
+    }
+
+    // Ensure flagship "The Door to Your Special Day" & existing templates have complete 3D Room data
+    await Template.updateOne(
+      { slug: "knock-birthday-room" },
+      {
+        $set: {
+          title: "The Door to Your Special Day",
+          tagline:
+            "Knock twice on the twilight entrance, walk inside a decorated 3D room, explore photos & cake, unlock the gift box & reach the birthday reveal.",
+          description:
+            "Our flagship 11-step 3D birthday experience: start at a realistic twilight porch, knock twice to swing open the door, enter the balloon-lit room, inspect framed photos & blow out 3D candles, unlock the padlocked gift box with a personal question, and celebrate with floating memories and a heartfelt final reveal.",
+          "defaultContent.photos": [
+            {
+              url: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80",
+              caption: "Confetti & pure joy",
+            },
+            {
+              url: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80",
+              caption: "Your brightest year yet",
+            },
+            {
+              url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80",
+              caption: "My favourite memory of us",
+            },
+          ],
+        },
+      },
+    );
+
+    const existingAll = await Template.find({});
+    for (const tpl of existingAll) {
+      if (!tpl.defaultContent?.secretQuestion?.answer) {
+        const occ = (tpl.occasion || "").toLowerCase();
+        const sq = occ.includes("apology")
+          ? {
+              enabled: true,
+              type: "mcq",
+              prompt: "Only we know: What do I care about more than winning any argument?",
+              options: ["Being stubborn", "Making things right with you", "Staying silent"],
+              answer: "Making things right with you",
+              popupMode: "mixed",
+              popupWords: ["I'm really sorry 🥺", "You mean everything to me", "Please forgive me?", "Always choosing you"],
+            }
+          : occ.includes("birthday")
+            ? {
+                enabled: true,
+                type: "mcq",
+                prompt: "Only we know: What always makes your birthday unforgettable?",
+                options: ["Midnight wishes & cake", "Monday morning alarms", "Traffic"],
+                answer: "Midnight wishes & cake",
+                popupMode: "mixed",
+                popupWords: ["Happy Birthday! 🎂", "Make a big wish ✨", "So proud of you", "You deserve the world 💖"],
+              }
+            : {
+                enabled: true,
+                type: "mcq",
+                prompt: "Only we know: What makes every ordinary day brighter for me?",
+                options: ["Sharing a quiet laugh with you", "Checking emails", "Rainy commutes"],
+                answer: "Sharing a quiet laugh with you",
+                popupMode: "mixed",
+                popupWords: ["Still choosing you 💖", "You feel like home", "Thank you for being you ✨", "Always in your corner"],
+              };
+        await Template.updateOne(
+          { _id: tpl._id },
+          { $set: { "defaultContent.secretQuestion": sq } },
+        );
+      }
     }
 
     const loveNoteCount = await LoveNote.countDocuments();

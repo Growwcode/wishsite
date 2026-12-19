@@ -81,35 +81,35 @@ const THREE_CARD_META = {
   "three-room-birthday": {
     scene: "wishorbs",
     bg: "from-[#091E1C] via-[#10322E] to-[#261A0A]",
-    badge: "3D Cake · Blow Candles",
-    plaque: "MAKE A WISH",
+    badge: "Flagship 3D · 11 Steps",
+    plaque: "SPECIAL DAY",
     doorColor: "bg-[#064E4B] border-amber-300/60",
     titleColor: "text-amber-200",
-    quote: "Blow 3D Candles → Unlock Gift Box",
-    chip: "3 Wishes + Confetti & Photos",
+    quote: "Knock 2× → Walk Inside → Cake & Box",
+    chip: "Interactive 3D Room + Confetti",
     hint: "Hover for 3D party lights · Tap to try",
   },
   "three-room-anniversary": {
     scene: "heart",
-    bg: "from-[#070A1C] via-[#1A0E2E] to-[#160811]",
-    badge: "3D Star Constellation",
-    plaque: "5 STARS TO CONNECT",
-    doorColor: "bg-[#2A103B] border-rose-300/50",
-    titleColor: "text-rose-200",
-    quote: "Connect 5 Stars → Golden Heart Sky",
-    chip: "Starry Vault + Photo Cards",
-    hint: "Hover for 3D starlight · Tap to try",
+    bg: "from-[#060919] via-[#131F3D] to-[#1A1025]",
+    badge: "3D Dock · Sky Lanterns",
+    plaque: "MOONLIT LAKE",
+    doorColor: "bg-[#1E293B] border-amber-300/50",
+    titleColor: "text-amber-200",
+    quote: "Ignite Lantern → Float Above Lake",
+    chip: "5 Flames + Floating Wishes",
+    hint: "Hover for 3D night lake · Tap to try",
   },
   "three-room-midnight": {
     scene: "cosmos",
-    bg: "from-[#110B22] via-[#1B1336] to-[#080B1A]",
-    badge: "3D Time Capsule",
-    plaque: "BREAK WAX SEAL",
-    doorColor: "bg-[#312E81] border-rose-400/55",
-    titleColor: "text-violet-200",
-    quote: "Break Wax Seal → Orbiting Capsule",
-    chip: "Secret Lock + Comfort Notes",
-    hint: "Hover for 3D capsule · Tap to try",
+    bg: "from-[#060818] via-[#111938] to-[#0E1326]",
+    badge: "3D City Windows · Plane",
+    plaque: "MILES APART",
+    doorColor: "bg-[#0F172A] border-amber-300/55",
+    titleColor: "text-sky-200",
+    quote: "Fold Plane → Fly Between Windows",
+    chip: "2 Cities + Secret Package",
+    hint: "Hover for 3D night skyline · Tap to try",
   },
   "three-room-train": {
     scene: "lanterns",
@@ -163,10 +163,10 @@ function ThreeCardPreview({ style, recipient, headline }) {
       </div>
 
       {isRoom ? (
-        <div className="relative z-10 my-auto flex items-center justify-center gap-3.5 px-1">
+        <div className="relative z-10 my-auto flex items-center justify-center gap-2.5 px-0.5 sm:gap-3.5 sm:px-1">
           {/* Miniature 3D Architectural Door / Window Silhouette */}
           <div
-            className={`relative flex h-36 w-24 shrink-0 flex-col items-center justify-between rounded-t-xl border-2 p-2 shadow-2xl transition-transform duration-300 ${meta.doorColor} ${
+            className={`relative flex h-32 w-20 shrink-0 flex-col items-center justify-between rounded-t-xl border-2 p-1.5 shadow-2xl transition-transform duration-300 sm:h-36 sm:w-24 sm:p-2 ${meta.doorColor} ${
               hovered ? "-rotate-y-12 scale-105" : ""
             }`}
           >

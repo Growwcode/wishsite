@@ -47,6 +47,7 @@ export default function GiftExperience({
   allowReaction = false,
   onSubmitReaction,
   compact = false,
+  standalone = false,
   activePage,
   onPageChange,
 }) {
@@ -95,7 +96,7 @@ export default function GiftExperience({
       stopAmbientMusic();
       setPlayingMusic(false);
     } else {
-      startAmbientMusic();
+      startAmbientMusic(gift?.songUrl);
       setPlayingMusic(true);
     }
   };
@@ -121,33 +122,25 @@ export default function GiftExperience({
   const isCoffeeTruce = tplSlug === "coffee-truce";
   const isCongrats = tplSlug === "you-did-it";
   const isEvidence = tplSlug === "partner-in-crime" || tplSlug === "chaos-magazine";
-  const threeSceneType = THREE_STYLE_MAP[style] || THREE_STYLE_MAP[tplSlug] || "";
-  const isThreeTemplate = Boolean(threeSceneType);
-  const isThreeRoom =
-    style.startsWith("three-room-") ||
-    tplSlug.startsWith("knock-") ||
-    tplSlug.startsWith("3d-");
-
-  if (isThreeRoom) {
-    const roomStageMap = {
-      0: "door",
-      1: "open",
-      2: "open",
-      3: "question",
-      4: "open",
-    };
-    return (
-      <ThreeStoryRoom
-        gift={gift}
-        allowReaction={allowReaction}
-        onSubmitReaction={onSubmitReaction}
-        compact={compact}
-        forcedStage={
-          activePage !== undefined ? roomStageMap[activePage] : undefined
-        }
-      />
-    );
-  }
+  const roomStageMap = {
+    0: "door",
+    1: "room",
+    2: "room",
+    3: "question",
+    4: "open",
+  };
+  return (
+    <ThreeStoryRoom
+      gift={gift}
+      allowReaction={allowReaction}
+      onSubmitReaction={onSubmitReaction}
+      compact={compact}
+      standalone={standalone}
+      forcedStage={
+        activePage !== undefined ? roomStageMap[activePage] : undefined
+      }
+    />
+  );
 
   const isDarkTheme =
     isThreeTemplate ||
@@ -1190,8 +1183,12 @@ export default function GiftExperience({
 
   return (
     <div
-      className={`relative flex flex-col justify-between overflow-hidden rounded-[2rem] border shadow-xl transition-colors ${
-        compact ? "h-[600px]" : "min-h-[640px]"
+      className={`relative flex flex-col justify-between overflow-hidden transition-colors ${
+        standalone
+          ? "min-h-[100dvh] w-full rounded-none border-0 pb-[env(safe-area-inset-bottom)]"
+          : compact
+            ? "h-[540px] rounded-[1.75rem] border shadow-xl sm:h-[600px] sm:rounded-[2rem]"
+            : "min-h-[580px] rounded-[1.75rem] border shadow-xl sm:min-h-[640px] sm:rounded-[2rem]"
       } ${getShellClasses()}`}
     >
       {isThreeTemplate && (
@@ -1246,7 +1243,7 @@ export default function GiftExperience({
       </div>
 
       {/* Main Story Stage */}
-      <div className="relative z-10 flex flex-1 flex-col justify-center overflow-y-auto px-6 py-6">
+      <div className="relative z-10 flex flex-1 flex-col justify-center overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
         {page === 0 && renderCover()}
         {page === 1 && renderLetter()}
         {page === 2 && renderPhotos()}

@@ -1,6 +1,7 @@
-// Gentle WebAudio music-box synthesizer so "Our song, on cue" works out-of-the-box without external MP3s.
+// Supports custom <=30s uploaded song URL or gentle built-in WebAudio music box.
 let audioCtx = null;
 let loopTimer = null;
+let customAudioEl = null;
 
 const MELODY_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 659.25, 523.25];
 
@@ -20,8 +21,23 @@ function playTone(freq, duration = 0.45) {
   osc.stop(now + duration);
 }
 
-export function startAmbientMusic() {
+export function startAmbientMusic(customSongUrl = "") {
   stopAmbientMusic();
+
+  if (customSongUrl) {
+    try {
+      customAudioEl = new Audio(customSongUrl);
+      customAudioEl.loop = true;
+      customAudioEl.volume = 0.72;
+      customAudioEl.play().catch(() => {
+        // Browser may require user gesture if triggered automatically
+      });
+      return true;
+    } catch {
+      customAudioEl = null;
+    }
+  }
+
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return false;
   audioCtx = new AudioContextClass();
@@ -35,6 +51,11 @@ export function startAmbientMusic() {
 }
 
 export function stopAmbientMusic() {
+  if (customAudioEl) {
+    customAudioEl.pause();
+    customAudioEl.currentTime = 0;
+    customAudioEl = null;
+  }
   if (loopTimer) {
     clearInterval(loopTimer);
     loopTimer = null;

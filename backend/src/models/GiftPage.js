@@ -40,6 +40,7 @@ const giftPageSchema = new mongoose.Schema(
     headline: { type: String, required: true, trim: true },
     letterBody: { type: String, required: true },
     songTitle: { type: String, default: "Our Song" },
+    songUrl: { type: String, default: "" },
     musicEnabled: { type: Boolean, default: true },
     interactiveGameType: {
       type: String,

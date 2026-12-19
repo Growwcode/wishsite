@@ -24,6 +24,7 @@ import {
   getStoredUser,
   getToken,
   setAuthSession,
+  uploadAudioFile,
   uploadImageFile,
 } from "../lib/api";
 
@@ -35,11 +36,10 @@ const SAMPLE_PHOTOS = [
 ];
 
 const PREVIEW_STEPS = [
-  { idx: 0, label: "Cover" },
-  { idx: 1, label: "Letter" },
-  { idx: 2, label: "Photos" },
-  { idx: 3, label: "Game" },
-  { idx: 4, label: "End" },
+  { idx: 0, label: "Door" },
+  { idx: 1, label: "Room" },
+  { idx: 3, label: "Box Lock" },
+  { idx: 4, label: "Open Box" },
 ];
 
 function compressImageToDataUrl(file) {
@@ -61,6 +61,33 @@ function compressImageToDataUrl(file) {
       img.src = reader.result;
     };
     reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function readAudioDuration(file) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const audio = new Audio();
+    audio.preload = "metadata";
+    audio.onloadedmetadata = () => {
+      const dur = audio.duration;
+      URL.revokeObjectURL(objectUrl);
+      resolve(dur);
+    };
+    audio.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Could not read this audio file. Try an MP3, M4A, or WAV file."));
+    };
+    audio.src = objectUrl;
+  });
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Failed to read audio file."));
     reader.readAsDataURL(file);
   });
 }
@@ -91,6 +118,8 @@ export default function StudioPage() {
   const [razorpayConfig, setRazorpayConfig] = useState({ configured: false, keyId: "" });
   const [r2Configured, setR2Configured] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
+  const [audioDuration, setAudioDuration] = useState(0);
   const [template, setTemplate] = useState(null);
   const [savedGiftId, setSavedGiftId] = useState(giftId || "");
   const [publishedGift, setPublishedGift] = useState(null);
@@ -117,6 +146,7 @@ export default function StudioPage() {
     headline: "",
     letterBody: "",
     songTitle: "Our Song — Warm Acoustic",
+    songUrl: "",
     musicEnabled: true,
     interactiveGameType: "hearts",
     photos: [],
@@ -161,6 +191,7 @@ export default function StudioPage() {
             headline: g.headline,
             letterBody: g.letterBody,
             songTitle: g.songTitle,
+            songUrl: g.songUrl || "",
             musicEnabled: g.musicEnabled,
             interactiveGameType: g.interactiveGameType,
             photos: g.photos || [],
@@ -194,20 +225,30 @@ export default function StudioPage() {
             headline: t.defaultContent?.headline || "Made just for you",
             letterBody: t.defaultContent?.letterBody || "",
             songTitle: t.defaultContent?.songTitle || "Our Song",
+            songUrl: "",
             musicEnabled: true,
             interactiveGameType: t.defaultContent?.interactiveGameType || "hearts",
             photos: t.defaultContent?.photos || [],
             memoryCards: t.defaultContent?.memoryCards || [],
             secretQuestion: {
-              enabled: t.defaultContent?.secretQuestion?.enabled ?? false,
+              enabled: t.defaultContent?.secretQuestion?.enabled ?? true,
               type: t.defaultContent?.secretQuestion?.type || "mcq",
-              prompt: t.defaultContent?.secretQuestion?.prompt || "",
+              prompt:
+                t.defaultContent?.secretQuestion?.prompt ||
+                `Only we know: What is my favourite memory with you?`,
               options: t.defaultContent?.secretQuestion?.options?.length
                 ? t.defaultContent.secretQuestion.options
-                : ["", "", "", ""],
-              answer: t.defaultContent?.secretQuestion?.answer || "",
+                : ["Our late-night talks", "Our favourite hangout spot", "Laughing together"],
+              answer:
+                t.defaultContent?.secretQuestion?.answer || "Our late-night talks",
               popupMode: t.defaultContent?.secretQuestion?.popupMode || "mixed",
-              popupWords: t.defaultContent?.secretQuestion?.popupWords || [],
+              popupWords: t.defaultContent?.secretQuestion?.popupWords?.length
+                ? t.defaultContent.secretQuestion.popupWords
+                : [
+                    "You mean the world to me 💖",
+                    "Every memory with you matters",
+                    "Always cheering for you ✨",
+                  ],
             },
             unlockAt: "",
             password: "",
@@ -228,6 +269,7 @@ export default function StudioPage() {
       headline: form.headline,
       letterBody: form.letterBody,
       songTitle: form.songTitle,
+      songUrl: form.songUrl || "",
       musicEnabled: form.musicEnabled,
       interactiveGameType: form.interactiveGameType,
       photos: form.photos.filter((p) => p.url?.trim()),
@@ -545,49 +587,47 @@ export default function StudioPage() {
         </div>
       )}
 
-      {/* Mobile Edit / Live Preview Switcher */}
-      <div className="mb-4 flex rounded-full border border-[#D5E3E0] bg-white p-1 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobilePane("edit")}
-          className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition ${
-            mobilePane === "edit" ? "bg-[#064E4B] text-white" : "text-[#4E6765]"
-          }`}
-        >
-          <Pencil className="h-3.5 w-3.5" />
-          <span>Customize</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobilePane("preview")}
-          className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition ${
-            mobilePane === "preview" ? "bg-[#064E4B] text-white" : "text-[#4E6765]"
-          }`}
-        >
-          <Eye className="h-3.5 w-3.5" />
-          <span>Live Preview</span>
-        </button>
+      {/* Mobile Edit / Live Preview Switcher (Sticky for 1-Tap Switching) */}
+      <div className="sticky top-[57px] z-30 -mx-2 mb-4 bg-[#F7FAF9]/95 px-2 py-2 backdrop-blur-xs lg:hidden">
+        <div className="flex rounded-full border border-[#D5E3E0] bg-white p-1 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setMobilePane("edit")}
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition ${
+              mobilePane === "edit" ? "bg-[#064E4B] text-white" : "text-[#4E6765]"
+            }`}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+            <span>Customize</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobilePane("preview")}
+            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-medium transition ${
+              mobilePane === "preview" ? "bg-[#064E4B] text-white" : "text-[#4E6765]"
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            <span>Live Preview</span>
+          </button>
+        </div>
       </div>
 
       {/* Split Editor & Live Preview */}
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
         {/* Left: Form Controls */}
         <div
-          className={`rounded-3xl border border-[#D5E3E0] bg-white p-6 shadow-xs lg:col-span-7 ${
+          className={`rounded-3xl border border-[#D5E3E0] bg-white p-4 shadow-xs sm:p-6 lg:col-span-7 ${
             mobilePane === "preview" ? "hidden lg:block" : ""
           }`}
         >
-          <div className="flex flex-wrap gap-2 border-b border-[#E2ECEA] pb-4">
+          {/* Ultra-Simple 4-Step Guided Tabs */}
+          <div className="grid grid-cols-2 gap-2 border-b border-[#E2ECEA] pb-4 sm:grid-cols-4">
             {[
-              ["letter", "Letter & Names", 0],
-              ["memories", "Photos & Notes", 2],
-              ...(template?.previewStyle?.startsWith("three-room-") ||
-              template?.slug?.startsWith("knock-") ||
-              template?.slug?.startsWith("3d-")
-                ? [["box", "3D Box & Question", 3]]
-                : []),
-              ["music", "Music & Game", 3],
-              ["privacy", "Schedule & Lock", null],
+              ["letter", "1. Names & Note", 0],
+              ["memories", "2. Photos & Song", 2],
+              ["surprise", "3. Surprise Lock", 3],
+              ["privacy", "4. Schedule & Share", null],
             ].map(([key, label, targetPage]) => (
               <button
                 key={key}
@@ -603,9 +643,9 @@ export default function StudioPage() {
                     setPreviewLockMode("password");
                   }
                 }}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                className={`rounded-2xl px-3 py-2.5 text-center text-xs font-medium transition ${
                   tab === key
-                    ? "bg-[#064E4B] text-white"
+                    ? "bg-[#064E4B] text-white shadow-xs"
                     : "bg-[#EAF4F1] text-[#4E6765] hover:text-[#064E4B]"
                 }`}
               >
@@ -614,52 +654,62 @@ export default function StudioPage() {
             ))}
           </div>
 
+          {/* STEP 1: NAMES & LETTER */}
           {tab === "letter" && (
-            <div className="mt-5 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-medium text-[#0B2524]">
-                    Recipient’s name
-                  </label>
-                  <input
-                    type="text"
-                    value={form.recipientName}
-                    onFocus={() => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(0);
-                    }}
-                    onChange={(e) => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(0);
-                      setForm({ ...form, recipientName: e.target.value });
-                    }}
-                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#0B2524]">
-                    Your name
-                  </label>
-                  <input
-                    type="text"
-                    value={form.senderName}
-                    onFocus={() => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(0);
-                    }}
-                    onChange={(e) => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(0);
-                      setForm({ ...form, senderName: e.target.value });
-                    }}
-                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
-                  />
+            <div className="mt-5 space-y-5">
+              <div className="rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-4">
+                <p className="text-sm font-semibold text-[#064E4B]">Who is this gift for?</p>
+                <p className="mt-0.5 text-xs text-[#4E6765]">
+                  Everything updates live on the preview screen as you type.
+                </p>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-medium text-[#0B2524]">
+                      Their first name
+                    </label>
+                    <input
+                      type="text"
+                      value={form.recipientName}
+                      onFocus={() => {
+                        setPreviewLockMode("none");
+                        setPreviewPage(0);
+                      }}
+                      onChange={(e) => {
+                        setPreviewLockMode("none");
+                        setPreviewPage(0);
+                        setForm({ ...form, recipientName: e.target.value });
+                      }}
+                      placeholder="e.g. Ananya"
+                      className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#0B2524]">
+                      Your name
+                    </label>
+                    <input
+                      type="text"
+                      value={form.senderName}
+                      onFocus={() => {
+                        setPreviewLockMode("none");
+                        setPreviewPage(0);
+                      }}
+                      onChange={(e) => {
+                        setPreviewLockMode("none");
+                        setPreviewPage(0);
+                        setForm({ ...form, senderName: e.target.value });
+                      }}
+                      placeholder="e.g. Rohan"
+                      className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
+                    />
+                  </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#0B2524]">
-                  Cover headline
+                <label className="block text-xs font-semibold text-[#0B2524]">
+                  Greeting line shown first
                 </label>
                 <input
                   type="text"
@@ -673,13 +723,14 @@ export default function StudioPage() {
                     setPreviewPage(0);
                     setForm({ ...form, headline: e.target.value });
                   }}
+                  placeholder="e.g. Made something quiet just for you"
                   className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#0B2524]">
-                  Your letter
+                <label className="block text-xs font-semibold text-[#0B2524]">
+                  Your letter from the heart
                 </label>
                 <textarea
                   rows={6}
@@ -693,21 +744,153 @@ export default function StudioPage() {
                     setPreviewPage(1);
                     setForm({ ...form, letterBody: e.target.value });
                   }}
+                  placeholder="Write what you really want them to read..."
                   className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm leading-relaxed focus:border-[#064E4B] focus:outline-none"
                 />
+              </div>
+
+              <div className="flex justify-end pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("memories");
+                    setPreviewLockMode("none");
+                    setPreviewPage(2);
+                  }}
+                  className="rounded-full bg-[#064E4B] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#08635F]"
+                >
+                  Next: Add Photos &amp; Song →
+                </button>
               </div>
             </div>
           )}
 
+          {/* STEP 2: PHOTOS & SONG (MAX 30 SEC) */}
           {tab === "memories" && (
             <div className="mt-5 space-y-6">
-              <div>
+              {/* Song Clip <= 30 Seconds Section */}
+              <div className="rounded-2xl border border-[#FDE68A] bg-[#FFFBEB]/70 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#4E6765]">
-                    Photos
-                  </label>
                   <div className="flex items-center gap-2">
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#064E4B] px-3 py-1 text-xs font-medium text-white hover:bg-[#08635F]">
+                    <Music className="h-4 w-4 text-[#D98A16]" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#0B2524]">
+                        Background Song (Under 30 sec only)
+                      </p>
+                      <p className="text-[11px] text-[#4E6765]">
+                        Upload your favourite 30-second chorus clip (MP3 / M4A / WAV) or use our gentle melody.
+                      </p>
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-1.5 text-xs font-medium text-[#064E4B]">
+                    <input
+                      type="checkbox"
+                      checked={form.musicEnabled}
+                      onChange={(e) => setForm({ ...form, musicEnabled: e.target.checked })}
+                      className="h-4 w-4 accent-[#064E4B]"
+                    />
+                    <span>Enable music</span>
+                  </label>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#064E4B] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#08635F]">
+                    <Upload className="h-3.5 w-3.5" />
+                    <span>{uploadingAudio ? "Checking & uploading..." : "Upload song clip (≤ 30s)"}</span>
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      disabled={uploadingAudio}
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadingAudio(true);
+                        setErrorMsg("");
+                        setStatusMsg("");
+                        try {
+                          const dur = await readAudioDuration(file);
+                          if (dur > 30.5) {
+                            throw new Error(
+                              `Song clip must be 30 seconds or shorter (this file is ${Math.round(dur)}s). Please trim it under 30 sec and try again.`,
+                            );
+                          }
+
+                          let url = "";
+                          if (r2Configured) {
+                            const uploaded = await uploadAudioFile(file);
+                            url = uploaded.url;
+                            setStatusMsg(`Song clip (${Math.round(dur)}s) uploaded!`);
+                          } else {
+                            if (file.size > 2.2 * 1024 * 1024) {
+                              throw new Error("Audio clip must be under 2.2 MB when offline storage is off.");
+                            }
+                            url = await readFileAsDataUrl(file);
+                            setStatusMsg(`Song clip (${Math.round(dur)}s) attached!`);
+                          }
+
+                          const cleanTitle = file.name.replace(/\.[^.]+$/, "").slice(0, 40);
+                          setAudioDuration(Math.round(dur));
+                          setForm((prev) => ({
+                            ...prev,
+                            musicEnabled: true,
+                            songUrl: url,
+                            songTitle: prev.songTitle === "Our Song" || !prev.songTitle ? cleanTitle : prev.songTitle,
+                          }));
+                        } catch (err) {
+                          setErrorMsg(err.message);
+                        } finally {
+                          setUploadingAudio(false);
+                          e.target.value = "";
+                        }
+                      }}
+                    />
+                  </label>
+
+                  {form.songUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setForm({ ...form, songUrl: "" });
+                        setAudioDuration(0);
+                      }}
+                      className="rounded-full border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                    >
+                      Remove custom clip
+                    </button>
+                  )}
+                </div>
+
+                {form.songUrl && (
+                  <div className="mt-3 rounded-xl border border-[#E2ECEA] bg-white p-2.5">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-[#064E4B]">
+                      <span>Custom 30s clip attached ✓</span>
+                      {audioDuration > 0 && <span className="font-mono">{audioDuration}s / 30s max</span>}
+                    </div>
+                    <audio controls src={form.songUrl} className="h-8 w-full" />
+                  </div>
+                )}
+
+                <input
+                  type="text"
+                  value={form.songTitle}
+                  onChange={(e) => setForm({ ...form, songTitle: e.target.value })}
+                  placeholder="Song name shown on player (e.g. Our Song — Chorus)"
+                  className="mt-3 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2 text-xs"
+                />
+              </div>
+
+              {/* Simple Photo Uploader */}
+              <div className="rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-semibold text-[#0B2524]">Add Your Photos</p>
+                    <p className="text-[11px] text-[#4E6765]">
+                      Photos appear inside your 3D world &amp; pop out of the gift box.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#064E4B] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#08635F]">
                       <Upload className="h-3.5 w-3.5" />
                       <span>{uploadingPhoto ? "Uploading..." : "Upload photo"}</span>
                       <input
@@ -760,7 +943,7 @@ export default function StudioPage() {
                           ],
                         });
                       }}
-                      className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F1] px-3 py-1 text-xs font-medium text-[#064E4B]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#C6DBD6] bg-white px-3 py-1.5 text-xs font-medium text-[#064E4B] hover:bg-[#EAF4F1]"
                     >
                       <ImagePlus className="h-3.5 w-3.5" />
                       <span>Add sample</span>
@@ -768,35 +951,26 @@ export default function StudioPage() {
                   </div>
                 </div>
 
-                <div className="mt-3 space-y-3">
+                <div className="mt-3 space-y-2.5">
+                  {form.photos.length === 0 && (
+                    <p className="rounded-xl border border-dashed border-[#C6DBD6] bg-white p-4 text-center text-xs text-[#4E6765]">
+                      No photos added yet — tap &ldquo;Upload photo&rdquo; above!
+                    </p>
+                  )}
                   {form.photos.map((photo, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-3 rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-3"
+                      className="flex items-center gap-3 rounded-2xl border border-[#E2ECEA] bg-white p-2.5"
                     >
                       <img
                         src={photo.url}
                         alt=""
                         className="h-14 w-14 shrink-0 rounded-xl object-cover"
                       />
-                      <div className="flex-1 space-y-2">
-                        <input
-                          type="url"
-                          value={photo.url}
-                          onFocus={() => {
-                            setPreviewLockMode("none");
-                            setPreviewPage(2);
-                          }}
-                          onChange={(e) => {
-                            setPreviewLockMode("none");
-                            setPreviewPage(2);
-                            const next = [...form.photos];
-                            next[idx] = { ...next[idx], url: e.target.value };
-                            setForm({ ...form, photos: next });
-                          }}
-                          placeholder="Image URL"
-                          className="w-full rounded-lg border border-[#C6DBD6] bg-white px-2.5 py-1.5 text-xs"
-                        />
+                      <div className="flex-1">
+                        <label className="block text-[10px] font-medium text-[#4E6765]">
+                          Short photo caption
+                        </label>
                         <input
                           type="text"
                           value={photo.caption}
@@ -811,8 +985,8 @@ export default function StudioPage() {
                             next[idx] = { ...next[idx], caption: e.target.value };
                             setForm({ ...form, photos: next });
                           }}
-                          placeholder="Caption"
-                          className="w-full rounded-lg border border-[#C6DBD6] bg-white px-2.5 py-1.5 text-xs"
+                          placeholder="Write a short memory caption..."
+                          className="mt-1 w-full rounded-lg border border-[#C6DBD6] bg-[#F7FAF9] px-2.5 py-1.5 text-xs"
                         />
                       </div>
                       <button
@@ -823,7 +997,8 @@ export default function StudioPage() {
                             photos: form.photos.filter((_, i) => i !== idx),
                           })
                         }
-                        className="p-1.5 text-[#64827F] hover:text-rose-600"
+                        className="p-2 text-[#64827F] hover:text-rose-600"
+                        title="Remove photo"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -832,371 +1007,372 @@ export default function StudioPage() {
                 </div>
               </div>
 
-              <div>
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[#4E6765]">
-                    Interactive Memory Notes
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(3);
-                      setForm({
-                        ...form,
-                        memoryCards: [
-                          ...form.memoryCards,
-                          { title: "Another reason", caption: "Write a tiny inside joke..." },
-                        ],
-                      });
-                    }}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#EAF4F1] px-3 py-1 text-xs font-medium text-[#064E4B]"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Add note</span>
-                  </button>
-                </div>
+              <div className="flex justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => setTab("letter")}
+                  className="rounded-full border border-[#C6DBD6] px-4 py-2 text-xs font-medium text-[#4E6765]"
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("surprise");
+                    setPreviewLockMode("none");
+                    setPreviewPage(3);
+                  }}
+                  className="rounded-full bg-[#064E4B] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#08635F]"
+                >
+                  Next: Secret Surprise →
+                </button>
+              </div>
+            </div>
+          )}
 
-                <div className="mt-3 space-y-2.5">
-                  {form.memoryCards.map((card, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-start gap-2.5 rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-3"
-                    >
-                      <div className="flex-1 space-y-2">
-                        <input
-                          type="text"
-                          value={card.title}
-                          onFocus={() => {
+          {/* STEP 3: SECRET QUESTION & BOX SURPRISES (FOR ALL TEMPLATES) */}
+          {tab === "surprise" && (
+            <div className="mt-5 space-y-5">
+              {true ? (
+                <>
+                  <div className="rounded-2xl border border-[#D5E3E0] bg-[#F7FAF9] p-4">
+                    <p className="text-sm font-semibold text-[#064E4B]">
+                      Secret Question Only You Two Know
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#4E6765]">
+                      They answer this inside the 3D scene to unlock the gift box / vault.
+                    </p>
+
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      {[
+                        ["mcq", "Multiple Choice (Easy)"],
+                        ["text", "Type Secret Answer"],
+                      ].map(([val, label]) => (
+                        <button
+                          key={val}
+                          type="button"
+                          onClick={() => {
                             setPreviewLockMode("none");
                             setPreviewPage(3);
+                            setForm({
+                              ...form,
+                              secretQuestion: { ...form.secretQuestion, type: val },
+                            });
                           }}
-                          onChange={(e) => {
-                            setPreviewLockMode("none");
-                            setPreviewPage(3);
-                            const next = [...form.memoryCards];
-                            next[idx] = { ...next[idx], title: e.target.value };
-                            setForm({ ...form, memoryCards: next });
-                          }}
-                          placeholder="Card title"
-                          className="w-full rounded-lg border border-[#C6DBD6] bg-white px-2.5 py-1.5 text-xs font-medium"
-                        />
-                        <input
-                          type="text"
-                          value={card.caption}
-                          onFocus={() => {
-                            setPreviewLockMode("none");
-                            setPreviewPage(3);
-                          }}
-                          onChange={(e) => {
-                            setPreviewLockMode("none");
-                            setPreviewPage(3);
-                            const next = [...form.memoryCards];
-                            next[idx] = { ...next[idx], caption: e.target.value };
-                            setForm({ ...form, memoryCards: next });
-                          }}
-                          placeholder="Hidden message"
-                          className="w-full rounded-lg border border-[#C6DBD6] bg-white px-2.5 py-1.5 text-xs"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
+                          className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                            form.secretQuestion?.type === val
+                              ? "border-[#064E4B] bg-[#064E4B] text-white"
+                              : "border-[#C6DBD6] bg-white text-[#0B2524]"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mt-4">
+                      <label className="block text-xs font-medium text-[#0B2524]">
+                        Your question
+                      </label>
+                      <input
+                        type="text"
+                        value={form.secretQuestion?.prompt || ""}
+                        onFocus={() => {
+                          setPreviewLockMode("none");
+                          setPreviewPage(3);
+                        }}
+                        onChange={(e) => {
+                          setPreviewLockMode("none");
+                          setPreviewPage(3);
                           setForm({
                             ...form,
-                            memoryCards: form.memoryCards.filter((_, i) => i !== idx),
-                          })
-                        }
-                        className="p-1.5 text-[#64827F] hover:text-rose-600"
+                            secretQuestion: {
+                              ...form.secretQuestion,
+                              enabled: true,
+                              prompt: e.target.value,
+                            },
+                          });
+                        }}
+                        placeholder="e.g. Where did we get caught in the rain?"
+                        className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
+                      />
+                    </div>
+
+                    {form.secretQuestion?.type === "mcq" ? (
+                      <div className="mt-4">
+                        <label className="block text-xs font-medium text-[#0B2524]">
+                          Answer choices (tap &ldquo;Mark correct&rdquo; on the right one)
+                        </label>
+                        <div className="mt-2 space-y-2">
+                          {(form.secretQuestion?.options || ["", "", ""]).map((opt, idx) => {
+                            const isCorrect =
+                              opt.trim() &&
+                              opt.trim().toLowerCase() ===
+                                (form.secretQuestion?.answer || "").trim().toLowerCase();
+                            return (
+                              <div key={idx} className="flex items-center gap-2">
+                                <input
+                                  type="text"
+                                  value={opt}
+                                  onChange={(e) => {
+                                    const nextOpts = [...(form.secretQuestion?.options || [])];
+                                    const oldVal = nextOpts[idx];
+                                    nextOpts[idx] = e.target.value;
+                                    const updated = {
+                                      ...form.secretQuestion,
+                                      options: nextOpts,
+                                    };
+                                    if (
+                                      oldVal &&
+                                      oldVal.trim().toLowerCase() ===
+                                        (form.secretQuestion?.answer || "").trim().toLowerCase()
+                                    ) {
+                                      updated.answer = e.target.value;
+                                    }
+                                    setForm({ ...form, secretQuestion: updated });
+                                  }}
+                                  placeholder={`Choice ${idx + 1}`}
+                                  className="flex-1 rounded-xl border border-[#C6DBD6] bg-white px-3 py-2 text-xs"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setForm({
+                                      ...form,
+                                      secretQuestion: {
+                                        ...form.secretQuestion,
+                                        answer: opt,
+                                      },
+                                    })
+                                  }
+                                  className={`rounded-lg px-2.5 py-2 text-[11px] font-medium transition ${
+                                    isCorrect
+                                      ? "bg-[#D98A16] text-white"
+                                      : "border border-[#C6DBD6] bg-white text-[#4E6765] hover:border-[#064E4B]"
+                                  }`}
+                                >
+                                  {isCorrect ? "Correct ✓" : "Mark correct"}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mt-4">
+                        <label className="block text-xs font-medium text-[#0B2524]">
+                          Correct secret answer
+                        </label>
+                        <input
+                          type="text"
+                          value={form.secretQuestion?.answer || ""}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              secretQuestion: {
+                                ...form.secretQuestion,
+                                answer: e.target.value,
+                              },
+                            })
+                          }
+                          placeholder="e.g. sunshine"
+                          className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2 text-sm"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-[#D5E3E0] bg-[#F7FAF9] p-4">
+                    <p className="text-sm font-semibold text-[#064E4B]">
+                      What pops out when the box opens?
+                    </p>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      {[
+                        ["mixed", "Words + Photos"],
+                        ["words", "Words Only"],
+                        ["photos", "Photos Only"],
+                      ].map(([mode, label]) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => {
+                            setPreviewLockMode("none");
+                            setPreviewPage(4);
+                            setForm({
+                              ...form,
+                              secretQuestion: {
+                                ...form.secretQuestion,
+                                popupMode: mode,
+                              },
+                            });
+                          }}
+                          className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
+                            (form.secretQuestion?.popupMode || "mixed") === mode
+                              ? "border-[#064E4B] bg-[#064E4B] text-white"
+                              : "border-[#C6DBD6] bg-white text-[#0B2524]"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="mt-4">
+                      <label className="block text-xs font-medium text-[#0B2524]">
+                        Messages that pop up (write 1 per line)
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={(form.secretQuestion?.popupWords || []).join("\n")}
+                        onFocus={() => {
+                          setPreviewLockMode("none");
+                          setPreviewPage(4);
+                        }}
+                        onChange={(e) => {
+                          setPreviewLockMode("none");
+                          setPreviewPage(4);
+                          setForm({
+                            ...form,
+                            secretQuestion: {
+                              ...form.secretQuestion,
+                              popupWords: e.target.value.split("\n"),
+                            },
+                          });
+                        }}
+                        placeholder={"I'm really sorry 🥺\nPlease forgive me\nI miss your smile"}
+                        className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm leading-relaxed focus:border-[#064E4B] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-4">
+                    <p className="text-sm font-semibold text-[#064E4B]">Pick an interactive moment</p>
+                    <div className="mt-3 grid grid-cols-2 gap-2.5">
+                      {[
+                        ["candles", "Birthday candles"],
+                        ["hearts", "Tap & collect hearts"],
+                        ["reasons", "Flip memory notes"],
+                        ["apology", "White flag truce"],
+                      ].map(([val, label]) => (
+                        <button
+                          key={val}
+                          type="button"
+                          onClick={() => {
+                            setPreviewLockMode("none");
+                            setPreviewPage(3);
+                            setForm({ ...form, interactiveGameType: val });
+                          }}
+                          className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition ${
+                            form.interactiveGameType === val
+                              ? "border-[#064E4B] bg-[#064E4B] text-white"
+                              : "border-[#C6DBD6] bg-white text-[#0B2524]"
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-semibold text-[#064E4B]">Little Flip Notes</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPreviewLockMode("none");
+                          setPreviewPage(3);
+                          setForm({
+                            ...form,
+                            memoryCards: [
+                              ...form.memoryCards,
+                              { title: "Another reason", caption: "Write a tiny inside joke..." },
+                            ],
+                          });
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#064E4B] border border-[#C6DBD6]"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>Add note</span>
                       </button>
                     </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {tab === "box" && (
-            <div className="mt-5 space-y-5">
-              <div className="rounded-2xl border border-[#D5E3E0] bg-[#F7FAF9] p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#064E4B]">
-                  Secret Gift Box Question
-                </p>
-                <p className="mt-1 text-xs text-[#4E6765]">
-                  After knocking twice on the 3D door and entering the room, they must answer this personal question to unlock the gift box.
-                </p>
-
-                <div className="mt-3 flex gap-2">
-                  {[
-                    ["mcq", "Multiple Choice (MCQ)"],
-                    ["text", "Type Secret Answer"],
-                  ].map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => {
-                        setPreviewLockMode("none");
-                        setPreviewPage(3);
-                        setForm({
-                          ...form,
-                          secretQuestion: { ...form.secretQuestion, type: val },
-                        });
-                      }}
-                      className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
-                        form.secretQuestion?.type === val
-                          ? "border-[#064E4B] bg-[#064E4B] text-white"
-                          : "border-[#C6DBD6] bg-white text-[#0B2524]"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="mt-4">
-                  <label className="block text-xs font-medium text-[#0B2524]">
-                    Question only the two of you know
-                  </label>
-                  <input
-                    type="text"
-                    value={form.secretQuestion?.prompt || ""}
-                    onFocus={() => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(3);
-                    }}
-                    onChange={(e) => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(3);
-                      setForm({
-                        ...form,
-                        secretQuestion: {
-                          ...form.secretQuestion,
-                          enabled: true,
-                          prompt: e.target.value,
-                        },
-                      });
-                    }}
-                    placeholder="e.g. What did we eat on our first rainy walk?"
-                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm focus:border-[#064E4B] focus:outline-none"
-                  />
-                </div>
-
-                {form.secretQuestion?.type === "mcq" && (
-                  <div className="mt-4">
-                    <label className="block text-xs font-medium text-[#0B2524]">
-                      MCQ Options (click &ldquo;Correct&rdquo; next to the right one)
-                    </label>
-                    <div className="mt-2 space-y-2">
-                      {(form.secretQuestion?.options || ["", "", "", ""]).map((opt, idx) => {
-                        const isCorrect =
-                          opt.trim() &&
-                          opt.trim().toLowerCase() ===
-                            (form.secretQuestion?.answer || "").trim().toLowerCase();
-                        return (
-                          <div key={idx} className="flex items-center gap-2">
+                    <div className="mt-3 space-y-2.5">
+                      {form.memoryCards.map((card, idx) => (
+                        <div key={idx} className="flex items-start gap-2 rounded-xl border border-[#E2ECEA] bg-white p-2.5">
+                          <div className="flex-1 space-y-1.5">
                             <input
                               type="text"
-                              value={opt}
+                              value={card.title}
                               onChange={(e) => {
-                                const nextOpts = [...(form.secretQuestion?.options || [])];
-                                const oldVal = nextOpts[idx];
-                                nextOpts[idx] = e.target.value;
-                                const updated = {
-                                  ...form.secretQuestion,
-                                  options: nextOpts,
-                                };
-                                if (
-                                  oldVal &&
-                                  oldVal.trim().toLowerCase() ===
-                                    (form.secretQuestion?.answer || "").trim().toLowerCase()
-                                ) {
-                                  updated.answer = e.target.value;
-                                }
-                                setForm({ ...form, secretQuestion: updated });
+                                const next = [...form.memoryCards];
+                                next[idx] = { ...next[idx], title: e.target.value };
+                                setForm({ ...form, memoryCards: next });
                               }}
-                              placeholder={`Option ${idx + 1}`}
-                              className="flex-1 rounded-xl border border-[#C6DBD6] bg-white px-3 py-2 text-xs"
+                              placeholder="Note heading"
+                              className="w-full rounded-lg border border-[#C6DBD6] bg-[#F7FAF9] px-2.5 py-1.5 text-xs font-medium"
                             />
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setForm({
-                                  ...form,
-                                  secretQuestion: {
-                                    ...form.secretQuestion,
-                                    answer: opt,
-                                  },
-                                })
-                              }
-                              className={`rounded-lg px-2.5 py-2 text-[11px] font-medium transition ${
-                                isCorrect
-                                  ? "bg-[#D98A16] text-white"
-                                  : "border border-[#C6DBD6] bg-white text-[#4E6765] hover:border-[#064E4B]"
-                              }`}
-                            >
-                              {isCorrect ? "Correct ✓" : "Set correct"}
-                            </button>
+                            <input
+                              type="text"
+                              value={card.caption}
+                              onChange={(e) => {
+                                const next = [...form.memoryCards];
+                                next[idx] = { ...next[idx], caption: e.target.value };
+                                setForm({ ...form, memoryCards: next });
+                              }}
+                              placeholder="Hidden message"
+                              className="w-full rounded-lg border border-[#C6DBD6] bg-[#F7FAF9] px-2.5 py-1.5 text-xs"
+                            />
                           </div>
-                        );
-                      })}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm({
+                                ...form,
+                                memoryCards: form.memoryCards.filter((_, i) => i !== idx),
+                              })
+                            }
+                            className="p-1.5 text-[#64827F] hover:text-rose-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
                     </div>
                   </div>
-                )}
+                </>
+              )}
 
-                {form.secretQuestion?.type === "text" && (
-                  <div className="mt-4">
-                    <label className="block text-xs font-medium text-[#0B2524]">
-                      Exact secret answer (case-insensitive)
-                    </label>
-                    <input
-                      type="text"
-                      value={form.secretQuestion?.answer || ""}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          secretQuestion: {
-                            ...form.secretQuestion,
-                            answer: e.target.value,
-                          },
-                        })
-                      }
-                      placeholder="e.g. Maggi at 2am"
-                      className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2 text-sm"
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="rounded-2xl border border-[#D5E3E0] bg-[#F7FAF9] p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#064E4B]">
-                  What pops out when the 3D box opens?
-                </p>
-                <div className="mt-3 grid grid-cols-3 gap-2">
-                  {[
-                    ["mixed", "Words + Photos"],
-                    ["words", "Words Only"],
-                    ["photos", "Photos Only"],
-                  ].map(([mode, label]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => {
-                        setPreviewLockMode("none");
-                        setPreviewPage(4);
-                        setForm({
-                          ...form,
-                          secretQuestion: {
-                            ...form.secretQuestion,
-                            popupMode: mode,
-                          },
-                        });
-                      }}
-                      className={`rounded-xl border px-3 py-2 text-xs font-medium transition ${
-                        (form.secretQuestion?.popupMode || "mixed") === mode
-                          ? "border-[#064E4B] bg-[#064E4B] text-white"
-                          : "border-[#C6DBD6] bg-white text-[#0B2524]"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="mt-4">
-                  <label className="block text-xs font-medium text-[#0B2524]">
-                    Pop-up phrases (one per line — e.g. &ldquo;I&apos;m really sorry 🥺&rdquo;, &ldquo;Forgive me?&rdquo;)
-                  </label>
-                  <textarea
-                    rows={5}
-                    value={(form.secretQuestion?.popupWords || []).join("\n")}
-                    onFocus={() => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(4);
-                    }}
-                    onChange={(e) => {
-                      setPreviewLockMode("none");
-                      setPreviewPage(4);
-                      setForm({
-                        ...form,
-                        secretQuestion: {
-                          ...form.secretQuestion,
-                          popupWords: e.target.value.split("\n"),
-                        },
-                      });
-                    }}
-                    placeholder={"I'm really sorry 🥺\nPlease forgive me\nI miss your smile"}
-                    className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm leading-relaxed focus:border-[#064E4B] focus:outline-none"
-                  />
-                </div>
+              <div className="flex justify-between pt-2">
+                <button
+                  type="button"
+                  onClick={() => setTab("memories")}
+                  className="rounded-full border border-[#C6DBD6] px-4 py-2 text-xs font-medium text-[#4E6765]"
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("privacy")}
+                  className="rounded-full bg-[#064E4B] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#08635F]"
+                >
+                  Next: Schedule &amp; Share →
+                </button>
               </div>
             </div>
           )}
 
-          {tab === "music" && (
-            <div className="mt-5 space-y-5">
-              <div className="rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Music className="h-4 w-4 text-[#D98A16]" />
-                    <span className="text-sm font-medium">Background song player</span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={form.musicEnabled}
-                    onChange={(e) => setForm({ ...form, musicEnabled: e.target.checked })}
-                    className="h-4 w-4 accent-[#064E4B]"
-                  />
-                </div>
-                <input
-                  type="text"
-                  value={form.songTitle}
-                  onChange={(e) => setForm({ ...form, songTitle: e.target.value })}
-                  placeholder="Song label (e.g. Yellow — Acoustic)"
-                  className="mt-3 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2 text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#0B2524]">
-                  Interactive mini-game
-                </label>
-                <div className="mt-2 grid grid-cols-2 gap-2.5">
-                  {[
-                    ["candles", "Birthday candles"],
-                    ["hearts", "Tap & collect hearts"],
-                    ["reasons", "Flip memory notes"],
-                    ["apology", "White flag truce"],
-                  ].map(([val, label]) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => {
-                        setPreviewLockMode("none");
-                        setPreviewPage(3);
-                        setForm({ ...form, interactiveGameType: val });
-                      }}
-                      className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition ${
-                        form.interactiveGameType === val
-                          ? "border-[#064E4B] bg-[#064E4B] text-white"
-                          : "border-[#C6DBD6] bg-[#F7FAF9] text-[#0B2524]"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
+          {/* STEP 4: SCHEDULE & PASSCODE (OPTIONAL) */}
           {tab === "privacy" && (
             <div className="mt-5 space-y-5">
-              <div>
-                <label className="block text-xs font-medium text-[#0B2524]">
-                  Schedule unlock date &amp; time (optional)
+              <div className="rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-4">
+                <label className="block text-sm font-semibold text-[#0B2524]">
+                  Open at a specific date &amp; time? (Optional)
                 </label>
+                <p className="mt-0.5 text-xs text-[#4E6765]">
+                  Leave blank to let them open it right away, or pick midnight for a live countdown.
+                </p>
                 <input
                   type="datetime-local"
                   value={form.unlockAt}
@@ -1209,18 +1385,18 @@ export default function StudioPage() {
                       setPreviewLockMode("none");
                     }
                   }}
-                  className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
+                  className="mt-2.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm"
                 />
-                <p className="mt-1.5 text-xs text-[#4E6765]">
-                  Leave blank to unlock immediately, or pick midnight for a live countdown reveal.
-                </p>
               </div>
 
-              <div>
-                <label className="flex items-center gap-1.5 text-xs font-medium text-[#0B2524]">
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>Secret passcode (optional)</span>
+              <div className="rounded-2xl border border-[#E2ECEA] bg-[#F7FAF9] p-4">
+                <label className="flex items-center gap-1.5 text-sm font-semibold text-[#0B2524]">
+                  <Lock className="h-4 w-4 text-[#D98A16]" />
+                  <span>Add a passcode to open the link? (Optional)</span>
                 </label>
+                <p className="mt-0.5 text-xs text-[#4E6765]">
+                  Great if you want only them to view the webpage.
+                </p>
                 <input
                   type="text"
                   value={form.password}
@@ -1233,12 +1409,12 @@ export default function StudioPage() {
                       setPreviewLockMode("none");
                     }
                   }}
-                  placeholder="e.g. our anniversary date or inside joke"
-                  className="mt-1.5 w-full rounded-xl border border-[#C6DBD6] bg-[#F7FAF9] px-3.5 py-2.5 text-sm"
+                  placeholder="e.g. our anniversary date or nickname"
+                  className="mt-2.5 w-full rounded-xl border border-[#C6DBD6] bg-white px-3.5 py-2.5 text-sm"
                 />
               </div>
 
-              <div className="flex flex-wrap gap-2 pt-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setPreviewLockMode("none")}
@@ -1248,7 +1424,7 @@ export default function StudioPage() {
                       : "bg-[#EAF4F1] text-[#0B2524]"
                   }`}
                 >
-                  Show unlocked gift
+                  Preview unlocked site
                 </button>
                 <button
                   type="button"
@@ -1259,7 +1435,7 @@ export default function StudioPage() {
                       : "bg-[#EAF4F1] text-[#0B2524]"
                   }`}
                 >
-                  Preview countdown lock
+                  Preview countdown
                 </button>
                 <button
                   type="button"
@@ -1270,7 +1446,25 @@ export default function StudioPage() {
                       : "bg-[#EAF4F1] text-[#0B2524]"
                   }`}
                 >
-                  Preview passcode gate
+                  Preview passcode lock
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2ECEA] pt-4">
+                <button
+                  type="button"
+                  onClick={() => setTab("surprise")}
+                  className="rounded-full border border-[#C6DBD6] px-4 py-2 text-xs font-medium text-[#4E6765]"
+                >
+                  ← Back
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCheckoutOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#064E4B] px-6 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#08635F]"
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-[#FBBF24]" />
+                  <span>{publishedGift ? "Save updates" : `Publish & get link · ₹${template.price}`}</span>
                 </button>
               </div>
             </div>
@@ -1324,10 +1518,10 @@ export default function StudioPage() {
             </div>
 
             {/* Phone Bezel */}
-            <div className="mx-auto max-w-[390px] rounded-[2.6rem] border-[6px] border-[#064E4B] bg-[#064E4B] p-1.5 shadow-2xl">
-              <div className="mb-1.5 flex items-center justify-between px-4 pt-1 text-[10px] font-mono text-zinc-400">
+            <div className="mx-auto w-full max-w-[390px] rounded-[2rem] border-4 border-[#064E4B] bg-[#064E4B] p-1.5 shadow-2xl sm:rounded-[2.6rem] sm:border-[6px]">
+              <div className="mb-1.5 flex items-center justify-between gap-2 px-3 pt-1 text-[10px] font-mono text-zinc-400 sm:px-4">
                 <span>9:41</span>
-                <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] text-zinc-300">
+                <span className="max-w-[175px] truncate rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] text-zinc-300 sm:max-w-none">
                   wishsite.to/for/{(form.recipientName || "you").toLowerCase().replace(/[^a-z0-9]+/g, "-")}
                 </span>
                 <span>100%</span>

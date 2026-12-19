@@ -60,15 +60,15 @@ export default function GiftViewerPage() {
 
   if (state.loading) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <div className="h-[600px] animate-pulse rounded-[2rem] bg-[#E2ECEA]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#0B1220] p-4">
+        <div className="h-[580px] w-full max-w-md animate-pulse rounded-[2rem] bg-white/10" />
       </div>
     );
   }
 
   if (state.error) {
     return (
-      <div className="mx-auto max-w-md px-4 py-20 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7FAF9] px-4 text-center">
         <h1 className="text-2xl font-semibold">Gift not found</h1>
         <p className="mt-2 text-sm text-[#4E6765]">{state.error}</p>
         <Link
@@ -83,11 +83,11 @@ export default function GiftViewerPage() {
 
   if (state.lockedBySchedule) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <div
-          className="rounded-[2rem] border border-[#E7DFD5] p-8 text-center shadow-lg"
-          style={{ backgroundColor: state.themeColor || "#FFF3D6" }}
-        >
+      <div
+        className="flex min-h-screen items-center justify-center p-4"
+        style={{ backgroundColor: state.themeColor || "#FFF3D6" }}
+      >
+        <div className="w-full max-w-md rounded-[2rem] border border-black/10 bg-white/85 p-8 text-center shadow-2xl backdrop-blur-md">
           <Clock
             className="mx-auto h-9 w-9"
             style={{ color: state.accentColor || "#E14B65" }}
@@ -122,8 +122,8 @@ export default function GiftViewerPage() {
 
   if (state.lockedByPassword) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <div className="rounded-[2rem] border border-[#D5E3E0] bg-white p-8 text-center shadow-lg">
+      <div className="flex min-h-screen items-center justify-center bg-[#0B1220] p-4">
+        <div className="w-full max-w-md rounded-[2rem] border border-[#D5E3E0] bg-white p-8 text-center shadow-2xl">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF4F1]">
             <Lock className="h-6 w-6 text-[#064E4B]" />
           </div>
@@ -156,12 +156,11 @@ export default function GiftViewerPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <GiftExperience
-        gift={state.gift}
-        allowReaction
-        onSubmitReaction={handleSubmitReaction}
-      />
-    </div>
+    <GiftExperience
+      gift={state.gift}
+      allowReaction
+      standalone
+      onSubmitReaction={handleSubmitReaction}
+    />
   );
 }

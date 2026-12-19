@@ -30,7 +30,6 @@ export function createWoodTexture(baseHex = "#4a2c18", grainHex = "#2a160a") {
     ctx.stroke();
   }
 
-  // Plank seams
   ctx.globalAlpha = 0.28;
   ctx.strokeStyle = "#090503";
   ctx.lineWidth = 2;
@@ -102,7 +101,6 @@ export function createDoorPlaqueTexture(recipientName = "You", subtitle = "KNOCK
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 512, 220);
 
-  // Inner plate
   ctx.fillStyle = "#1c1308";
   ctx.fillRect(14, 14, 484, 192);
   ctx.strokeStyle = "#fde68a";
@@ -111,13 +109,13 @@ export function createDoorPlaqueTexture(recipientName = "You", subtitle = "KNOCK
 
   ctx.fillStyle = "#fde68a";
   ctx.textAlign = "center";
-  ctx.font = "600 22px monospace";
-  ctx.fillText(subtitle.toUpperCase(), 256, 68);
+  ctx.font = "600 20px monospace";
+  ctx.fillText(subtitle.toUpperCase().slice(0, 30), 256, 66);
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "italic 600 46px Georgia, serif";
   const label = `For ${recipientName}`.slice(0, 18);
-  ctx.fillText(label, 256, 134);
+  ctx.fillText(label, 256, 132);
 
   ctx.fillStyle = "#fbbf24";
   ctx.font = "500 18px sans-serif";
@@ -146,11 +144,11 @@ export function createNeonSignTexture(text = "Made For You", glowColor = "#fbbf2
   ctx.shadowBlur = 28;
   ctx.strokeStyle = glowColor;
   ctx.lineWidth = 4;
-  ctx.strokeText(text.slice(0, 26), 384, 96);
+  ctx.strokeText(text.slice(0, 28), 384, 96);
 
   ctx.shadowBlur = 10;
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(text.slice(0, 26), 384, 96);
+  ctx.fillText(text.slice(0, 28), 384, 96);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -162,41 +160,39 @@ export function createNeonSignTexture(text = "Made For You", glowColor = "#fbbf2
  */
 export function createPolaroidTexture(photoUrl, caption = "Us", accentHex = "#d97706") {
   const canvas = document.createElement("canvas");
-  canvas.width = 320;
-  canvas.height = 380;
+  canvas.width = 360;
+  canvas.height = 420;
   const ctx = canvas.getContext("2d");
 
   const drawFrame = (img) => {
     ctx.fillStyle = "#faf8f5";
-    ctx.fillRect(0, 0, 320, 380);
+    ctx.fillRect(0, 0, 360, 420);
 
-    // Subtle border shadow
-    ctx.strokeStyle = "#e2ddd5";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(2, 2, 316, 376);
+    ctx.strokeStyle = "#dfd8cc";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, 354, 414);
 
     if (img) {
-      // Center-crop image into 280x280 frame
       const size = Math.min(img.width, img.height);
       const sx = (img.width - size) / 2;
       const sy = (img.height - size) / 2;
-      ctx.drawImage(img, sx, sy, size, size, 20, 20, 280, 280);
+      ctx.drawImage(img, sx, sy, size, size, 24, 24, 312, 312);
     } else {
-      const grad = ctx.createLinearGradient(20, 20, 300, 300);
+      const grad = ctx.createLinearGradient(24, 24, 336, 336);
       grad.addColorStop(0, "#0f172a");
       grad.addColorStop(1, accentHex);
       ctx.fillStyle = grad;
-      ctx.fillRect(20, 20, 280, 280);
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      ctx.font = "italic 600 28px Georgia, serif";
+      ctx.fillRect(24, 24, 312, 312);
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.font = "italic 600 30px Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillText("♥ Memory", 160, 168);
+      ctx.fillText("♥ Memory", 180, 184);
     }
 
     ctx.fillStyle = "#1f2937";
     ctx.textAlign = "center";
-    ctx.font = "italic 500 21px Georgia, serif";
-    ctx.fillText((caption || "Always us").slice(0, 24), 160, 344);
+    ctx.font = "italic 500 22px Georgia, serif";
+    ctx.fillText((caption || "Always us").slice(0, 26), 180, 382);
   };
 
   drawFrame(null);
@@ -211,7 +207,7 @@ export function createPolaroidTexture(photoUrl, caption = "Us", accentHex = "#d9
         drawFrame(img);
         tex.needsUpdate = true;
       } catch {
-        // Keep fallback frame if canvas tainted
+        // Keep fallback frame if CORS prevents readback
       }
     };
     img.src = photoUrl;
@@ -223,29 +219,28 @@ export function createPolaroidTexture(photoUrl, caption = "Us", accentHex = "#d9
 /**
  * Crisp glowing glass pop-up card texture rendered in 3D when the gift box opens.
  */
-export function createPopupCardTexture(text = "I'm really sorry 🥺", accentHex = "#fbbf24") {
+export function createPopupCardTexture(text = "Happy Birthday!", accentHex = "#fbbf24") {
   const canvas = document.createElement("canvas");
-  canvas.width = 480;
-  canvas.height = 170;
+  canvas.width = 512;
+  canvas.height = 180;
   const ctx = canvas.getContext("2d");
 
-  ctx.clearRect(0, 0, 480, 170);
+  ctx.clearRect(0, 0, 512, 180);
 
-  // Rounded pill card
   const r = 28;
   ctx.beginPath();
   ctx.moveTo(16 + r, 16);
-  ctx.lineTo(464 - r, 16);
-  ctx.quadraticCurveTo(464, 16, 464, 16 + r);
-  ctx.lineTo(464, 154 - r);
-  ctx.quadraticCurveTo(464, 154, 464 - r, 154);
-  ctx.lineTo(16 + r, 154);
-  ctx.quadraticCurveTo(16, 154, 16, 154 - r);
+  ctx.lineTo(496 - r, 16);
+  ctx.quadraticCurveTo(496, 16, 496, 16 + r);
+  ctx.lineTo(496, 164 - r);
+  ctx.quadraticCurveTo(496, 164, 496 - r, 164);
+  ctx.lineTo(16 + r, 164);
+  ctx.quadraticCurveTo(16, 164, 16, 164 - r);
   ctx.lineTo(16, 16 + r);
   ctx.quadraticCurveTo(16, 16, 16 + r, 16);
   ctx.closePath();
 
-  ctx.fillStyle = "rgba(10, 16, 28, 0.92)";
+  ctx.fillStyle = "rgba(10, 18, 30, 0.94)";
   ctx.fill();
   ctx.lineWidth = 4;
   ctx.strokeStyle = accentHex;
@@ -256,7 +251,6 @@ export function createPopupCardTexture(text = "I'm really sorry 🥺", accentHex
   ctx.textBaseline = "middle";
   ctx.font = "italic 600 30px Georgia, serif";
 
-  // Word-wrap up to 2 lines
   const words = String(text || "").split(" ");
   let line1 = "";
   let line2 = "";
@@ -269,11 +263,182 @@ export function createPopupCardTexture(text = "I'm really sorry 🥺", accentHex
   }
 
   if (line2) {
-    ctx.fillText(line1, 240, 68);
-    ctx.fillText(line2.slice(0, 26), 240, 108);
+    ctx.fillText(line1, 256, 72);
+    ctx.fillText(line2.slice(0, 26), 256, 114);
   } else {
-    ctx.fillText(line1, 240, 86);
+    ctx.fillText(line1, 256, 92);
   }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Twilight stone flagstone texture for the exterior porch.
+ */
+export function createStonePorchTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#1b2230";
+  ctx.fillRect(0, 0, 256, 256);
+
+  const tiles = [
+    [0, 0, 126, 84],
+    [130, 0, 126, 84],
+    [0, 88, 84, 82],
+    [88, 88, 168, 82],
+    [0, 174, 150, 82],
+    [154, 174, 102, 82],
+  ];
+  tiles.forEach(([x, y, w, h], i) => {
+    ctx.fillStyle = i % 2 === 0 ? "#242c3d" : "#1f2737";
+    ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = "rgba(255,255,255,0.05)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
+  });
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Woven welcome doormat outside the 3D entrance.
+ */
+export function createWelcomeMatTexture(recipientName = "You") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#8a5a36";
+  ctx.fillRect(0, 0, 512, 256);
+  ctx.strokeStyle = "#422714";
+  ctx.lineWidth = 14;
+  ctx.strokeRect(14, 14, 484, 228);
+
+  ctx.fillStyle = "#1c130b";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "700 30px monospace";
+  ctx.fillText(`WELCOME, ${String(recipientName).toUpperCase().slice(0, 14)}`, 256, 104);
+  ctx.font = "italic 500 22px Georgia, serif";
+  ctx.fillText("Something special waits inside", 256, 158);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Architectural painted upper wall + paneled lower wainscot texture.
+ */
+export function createWallWainscotTexture(upperHex = "#122b28", trimHex = "#0a1c1a") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = upperHex;
+  ctx.fillRect(0, 0, 512, 330);
+
+  ctx.fillStyle = "rgba(255,255,255,0.03)";
+  for (let x = 0; x < 512; x += 24) {
+    ctx.fillRect(x, 0, 4, 330);
+  }
+
+  ctx.fillStyle = "#d97706";
+  ctx.globalAlpha = 0.35;
+  ctx.fillRect(0, 326, 512, 10);
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = trimHex;
+  ctx.fillRect(0, 336, 512, 176);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
+  ctx.lineWidth = 4;
+  for (let x = 24; x < 512; x += 124) {
+    ctx.strokeRect(x, 356, 86, 136);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Frosted birthday cake texture with colorful sprinkles.
+ */
+export function createCakeFrostingTexture(baseHex = "#fff8eb") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, 256, 128);
+
+  const sprinkles = ["#f43f5e", "#fbbf24", "#34d399", "#60a5fa", "#a855f7"];
+  for (let i = 0; i < 65; i += 1) {
+    ctx.fillStyle = sprinkles[i % sprinkles.length];
+    const x = Math.random() * 250;
+    const y = Math.random() * 120;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.random() * Math.PI);
+    ctx.fillRect(-4, -1.5, 8, 3);
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Wax-sealed folded envelope keepsake resting on the room table.
+ */
+export function createEnvelopeTexture(recipientName = "You", senderName = "Me") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 360;
+  canvas.height = 240;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#fdf8ee";
+  ctx.fillRect(0, 0, 360, 240);
+  ctx.strokeStyle = "#e7dcc5";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, 344, 224);
+
+  ctx.strokeStyle = "#d9c8a6";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(10, 12);
+  ctx.lineTo(180, 130);
+  ctx.lineTo(350, 12);
+  ctx.stroke();
+
+  ctx.fillStyle = "#be123c";
+  ctx.beginPath();
+  ctx.arc(180, 130, 24, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#4a3b2c";
+  ctx.textAlign = "center";
+  ctx.font = "italic 600 22px Georgia, serif";
+  ctx.fillText(`For ${String(recipientName).slice(0, 14)}`, 180, 190);
+  ctx.font = "500 14px monospace";
+  ctx.fillText(`FROM ${String(senderName).toUpperCase().slice(0, 14)}`, 180, 214);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

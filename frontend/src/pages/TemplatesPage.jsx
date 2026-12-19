@@ -88,6 +88,7 @@ export default function TemplatesPage() {
 
   const orderedTemplates = useMemo(() => {
     const score = (t) => {
+      if (t.slug === "knock-birthday-room") return 10;
       if ((t.previewStyle || "").startsWith("three-room-")) return 3;
       if ((t.previewStyle || "").startsWith("three-")) return 2;
       if (t.isNewTemplate) return 1;
@@ -460,12 +461,12 @@ export default function TemplatesPage() {
 
       {/* Instant Quick-Preview Modal */}
       {quickPreviewTpl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-4xl overflow-hidden rounded-[2rem] border border-[#D5E3E0] bg-[#F7FAF9] p-5 shadow-2xl sm:p-7">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-4">
+          <div className="relative max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-[1.5rem] border border-[#D5E3E0] bg-[#F7FAF9] p-4 shadow-2xl sm:rounded-[2rem] sm:p-7">
             <button
               type="button"
               onClick={() => setQuickPreviewTpl(null)}
-              className="absolute right-5 top-5 rounded-full border border-[#D5E3E0] bg-white p-2 text-[#064E4B] hover:bg-[#EAF4F1]"
+              className="sticky float-right top-0 z-20 rounded-full border border-[#D5E3E0] bg-white p-2 text-[#064E4B] hover:bg-[#EAF4F1] sm:absolute sm:right-5 sm:top-5"
               aria-label="Close preview"
             >
               <X className="h-4 w-4" />
@@ -539,6 +540,7 @@ export default function TemplatesPage() {
                         quickPreviewTpl.defaultContent?.interactiveGameType,
                       photos: quickPreviewTpl.defaultContent?.photos || [],
                       memoryCards: quickPreviewTpl.defaultContent?.memoryCards || [],
+                      secretQuestion: quickPreviewTpl.defaultContent?.secretQuestion,
                       musicEnabled: true,
                     }}
                     compact

@@ -18,10 +18,10 @@ import { apiRequest } from "../lib/api";
 const HERO_PHRASES = ["I love you", "Happy birthday", "I’m sorry", "Thank you"];
 
 const HERO_QUICK_LINKS = [
-  { label: "3D Birthday Room", slug: "knock-birthday-room", emoji: "🎂" },
-  { label: "3D Memory Museum", slug: "knock-memory-room", emoji: "💖" },
-  { label: "3D Midnight Train", slug: "3d-midnight-train", emoji: "🚆" },
-  { label: "3D Apology Door", slug: "knock-apology-room", emoji: "🕊️" },
+  { label: "The Door to Your Special Day", slug: "knock-birthday-room", emoji: "🎂" },
+  { label: "Moonlit Dock: Sky Lanterns", slug: "knock-memory-room", emoji: "💖" },
+  { label: "Knock Twice: I'm Sorry", slug: "knock-apology-room", emoji: "🕊️" },
+  { label: "The Midnight Train to You", slug: "3d-midnight-train", emoji: "🚆" },
 ];
 
 export default function HomePage() {
@@ -69,13 +69,15 @@ export default function HomePage() {
   const occasions = ["All", ...Array.from(new Set(templates.map((t) => t.occasion)))];
   const prioritizedTemplates = [...templates].sort((a, b) => {
     const score = (t) =>
-      (t.previewStyle || "").startsWith("three-room-")
-        ? 3
-        : (t.previewStyle || "").startsWith("three-")
-          ? 2
-          : t.isNewTemplate
-            ? 1
-            : 0;
+      t.slug === "knock-birthday-room"
+        ? 10
+        : (t.previewStyle || "").startsWith("three-room-")
+          ? 3
+          : (t.previewStyle || "").startsWith("three-")
+            ? 2
+            : t.isNewTemplate
+              ? 1
+              : 0;
     return score(b) - score(a);
   });
   const filteredTemplates =
@@ -95,7 +97,7 @@ export default function HomePage() {
           <div className="grid items-center gap-12 lg:grid-cols-12">
             {/* Left Copy & CTAs */}
             <div className="lg:col-span-6">
-              <h1 className="text-5xl font-semibold leading-[1.03] tracking-tight text-[#0B2524] sm:text-6xl lg:text-[4.15rem]">
+              <h1 className="text-4xl font-semibold leading-[1.06] tracking-tight text-[#0B2524] sm:text-6xl lg:text-[4.15rem]">
                 Say{" "}
                 <span className="block font-serif italic text-[#0D8A82] underline decoration-[#F5B73B] decoration-4 underline-offset-8">
                   {HERO_PHRASES[phraseIdx]}
@@ -141,18 +143,18 @@ export default function HomePage() {
               </div>
 
               {/* Stats Bar */}
-              <div className="mt-9 grid grid-cols-3 gap-4 border-t border-[#D5E3E0] pt-6">
+              <div className="mt-9 grid grid-cols-3 gap-2 border-t border-[#D5E3E0] pt-6 sm:gap-4">
                 <div>
-                  <p className="text-2xl font-semibold text-[#064E4B]">{templates.length || 24}</p>
-                  <p className="font-mono text-xs text-[#4E6765]">curated templates</p>
+                  <p className="text-xl font-semibold text-[#064E4B] sm:text-2xl">{templates.length || 24}</p>
+                  <p className="font-mono text-[11px] text-[#4E6765] sm:text-xs">curated templates</p>
                 </div>
                 <div>
-                  <p className="text-2xl font-semibold text-[#064E4B]">₹99</p>
-                  <p className="font-mono text-xs text-[#4E6765]">once · never expires</p>
+                  <p className="text-xl font-semibold text-[#064E4B] sm:text-2xl">₹99</p>
+                  <p className="font-mono text-[11px] text-[#4E6765] sm:text-xs">once · never expires</p>
                 </div>
                 <div>
-                  <p className="text-2xl font-semibold text-[#064E4B]">5 min</p>
-                  <p className="font-mono text-xs text-[#4E6765]">in your browser</p>
+                  <p className="text-xl font-semibold text-[#064E4B] sm:text-2xl">5 min</p>
+                  <p className="font-mono text-[11px] text-[#4E6765] sm:text-xs">in your browser</p>
                 </div>
               </div>
             </div>

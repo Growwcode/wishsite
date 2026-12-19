@@ -70,24 +70,13 @@ export default function TemplateCard({ template, onQuickPreview }) {
           <span>Make it yours</span>
           <ArrowUpRight className="h-3.5 w-3.5 text-[#FDE68A]" />
         </Link>
-        {onQuickPreview ? (
-          <button
-            type="button"
-            onClick={() => onQuickPreview(template)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C6DBD6] px-4 py-3 text-xs font-medium text-[#064E4B] transition hover:bg-[#EAF4F1]"
-          >
-            <Eye className="h-3.5 w-3.5" />
-            <span>Demo</span>
-          </button>
-        ) : (
-          <Link
-            to={`/preview/${template.slug}`}
-            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C6DBD6] px-4 py-3 text-xs font-medium text-[#064E4B] transition hover:bg-[#EAF4F1]"
-          >
-            <Eye className="h-3.5 w-3.5" />
-            <span>Demo</span>
-          </Link>
-        )}
+        <Link
+          to={`/preview/${template.slug}`}
+          className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C6DBD6] px-4 py-3 text-xs font-medium text-[#064E4B] transition hover:bg-[#EAF4F1]"
+        >
+          <Eye className="h-3.5 w-3.5" />
+          <span>Demo</span>
+        </Link>
       </div>
     </div>
   );
